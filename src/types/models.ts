@@ -16,3 +16,9 @@ export type Sale = { id: string; receiptNumber: string; timestamp: string; lines
 export type Database = { version: 1; demo: boolean; shop: Shop; products: Product[]; sales: Sale[]; movements: StockMovement[]; nextReceipt: number };
 export type Cart = Record<string, number>;
 export type InventoryFilter = 'all' | 'low' | 'out';
+export type AuthAccount = {
+  id: string; firstName: string; lastName: string; email: string;
+  salt: string; passwordHash: string; createdAt: string;
+};
+export type AuthSnapshot = { version: 1; accounts: AuthAccount[]; sessionEmail: string | null };
+export type SignUpInput = { firstName: string; lastName: string; email: string; password: string };

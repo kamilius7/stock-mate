@@ -12,6 +12,7 @@ The **typecheck**, **lint**, **test** and **doctor** package scripts provide the
 
 ## Included workflows
 
+- Device-local sign-up and log-in screens (coral header template with Google-style button, pill fields and password visibility toggle) gate the app through Expo Router protected routes. Accounts live only on this device with salted, iterated SHA-256 password hashes; the Google button explains that cloud sign-in is unavailable. Log out from More.
 - Four tabs: Home, Inventory, Sales, More; details/forms/review/receipts are stack routes under `src/app`.
 - Add/edit products; case-insensitive duplicate-name prevention; name/SKU search and All/Low/Out filters preserved while navigating.
 - Receive deliveries; damage/expiry, resellable returns and counted-total corrections. Live previews, review, large-change warnings and negative-stock prevention.
@@ -25,7 +26,7 @@ The **typecheck**, **lint**, **test** and **doctor** package scripts provide the
 
 AsyncStorage persists one versioned typed shop snapshot. Repository transactions are serialized and published only after the complete write succeeds. An invalid saved snapshot is not silently overwritten with demo data. This is on-device storage, not an encrypted backup or multi-device database. Deleting the app or clearing storage can remove it permanently.
 
-Demo products, sales and movements are created once on first launch outside screen components. All records in this demo shop remain demo-labeled. No authentication, account actions, notifications, tax/discount configuration, printer integration, barcode scanning, exports, cloud sync, multiple stores, refunds or payment processing are claimed. Returns adjust physical stock only. Undo is not offered; a further explicit count correction can record a mistake transparently.
+Demo products, sales and movements are created once on first launch outside screen components. All records in this demo shop remain demo-labeled. Accounts are a second versioned on-device snapshot (`stockmate.auth.v1`) with the same serialized, validated repository guarantees; passwords are stored only as salted, iterated SHA-256 hashes and there is no online recovery. No cloud authentication, notifications, tax/discount configuration, printer integration, barcode scanning, exports, cloud sync, multiple stores, refunds or payment processing are claimed. Returns adjust physical stock only. Undo is not offered; a further explicit count correction can record a mistake transparently.
 
 Money is stored as safe integer currency minor units; for XAF one minor unit is one franc. Line totals are unit price × quantity and subtotal equals total because no tax/discount rules are configured. Gross profit uses the last recorded unit cost captured on each sale line, not FIFO/batch valuation or net profit. Missing cost on any included line makes the period's profit **Incomplete**. Later cost edits never fill historical unknowns.
 
@@ -35,7 +36,7 @@ Central theme tokens, Inter headings, Atkinson Hyperlegible body with system fal
 
 ## Verification
 
-`src/tests/workflows.ts` exercises add → receive → adjust → sell → receipt, invalid inputs, duplicate names, overselling, missing costs, immutable sale snapshots, all movement balances, integer formatting, search/empty results, transaction serialization, failed writes, reload and corrupt-data protection. It runs as part of the production export.
+`src/tests/workflows.ts` exercises add → receive → adjust → sell → receipt, invalid inputs, duplicate names, overselling, missing costs, immutable sale snapshots, all movement balances, integer formatting, search/empty results, transaction serialization, failed writes, reload and corrupt-data protection, plus SHA-256 test vectors and the auth lifecycle: sign-up → log out → log in, duplicate-email and input validation, per-account salts, auth persistence, failed-write safety and corrupt-session protection. It runs as part of the production export.
 
 Implementation-session results: project-wide TypeScript checks passed. The automated workflow/repository tests passed during the isolated production check. That check reached the environment's ten-minute limit after spending about nine minutes installing clean dependencies, leaving insufficient time to verify lint completion or the Android/iOS/web production export. Expo Doctor was not executed. The native-compatible source is implemented, but a successful production export and Expo Go device launch are not claimed.
 

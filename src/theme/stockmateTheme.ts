@@ -8,6 +8,11 @@ export const colors = {
   sage: '#E3F0EA', warning: '#D95B4A', warningBg: '#FFF0ED',
   error: '#D95B4A', errorBg: '#FFF0ED', border: '#DCE8E3', soft: '#EEF4F1',
 };
+// Login/sign-up template palette: soft sky backdrop, coral header circles, ink button.
+export const authPalette = {
+  sky: '#C9DAE9', shape: '#DCE9F2', gold: '#D9B54B', leaf: '#35A374',
+  ink: '#0B0D0C', field: '#F4F4F4', fieldBorder: '#E4E4E4', placeholder: '#8B908E',
+};
 export const categoryPalette = {
   Drinks: '#2F73D9', Food: '#E8782A', Household: '#7A4FC4',
   Airtime: '#D9437B', Toiletries: '#14959A',

@@ -22,7 +22,7 @@ export default function NewSale() {
     const p = db.products.find(p => p.id === id); if (!p || quantity > p.quantity) return;
     setCart(current => { const next = { ...current }; if (quantity <= 0) delete next[id]; else next[id] = quantity; return next; });
   }
-  function leave() { setCart({}); setCancel(false); router.canGoBack() ? router.back() : router.replace('/sales'); }
+  function leave() { setCart({}); setCancel(false); if (router.canGoBack()) router.back(); else router.replace('/sales'); }
   return <SafeAreaView edges={['top', 'left', 'right']} style={market.screen}><KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
     <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={[market.content, market.body, { paddingTop: 8 }]}>
       <View style={market.section}><View style={[market.row, { flex: 1 }]}><TouchableRipple accessibilityRole="button" accessibilityLabel="Back" onPress={() => router.canGoBack() ? router.back() : router.replace('/')} style={{ borderRadius: 24 }}><View style={{ width: 48, height: 48, alignItems: 'center', justifyContent: 'center' }}><Icon name="chevron-left" /></View></TouchableRipple><Text accessibilityRole="header" style={[market.heading, { flex: 1 }]}>New sale</Text></View><Text style={[market.small, { backgroundColor: colors.sage, color: colors.primary, borderRadius: 6, padding: 6 }]}>Demo data</Text></View>

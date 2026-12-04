@@ -32,3 +32,6 @@ dist-ssr
 
 # Expo device and development cache
 .expo/
+
+# UI smoke-test screenshots (verification artifacts)
+/screenshots/
