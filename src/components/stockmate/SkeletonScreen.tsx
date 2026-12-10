@@ -1,8 +1,10 @@
 import React, { useEffect, useRef } from 'react';
 import { Animated, View } from 'react-native';
-import { colors, tokens } from '../../theme/stockmateTheme';
+import { tokens } from '../../theme/stockmateTheme';
+import { useColors } from '../../theme/ThemeProvider';
 
 function Bone({ width, height = 16, radius = 8 }: { width: `${number}%` | number; height?: number; radius?: number }) {
+  const colors = useColors();
   const opacity = useRef(new Animated.Value(0.45)).current;
   useEffect(() => {
     const loop = Animated.loop(Animated.sequence([
@@ -16,6 +18,7 @@ function Bone({ width, height = 16, radius = 8 }: { width: `${number}%` | number
 }
 
 export function SkeletonScreen() {
+  const colors = useColors();
   return (
     <View accessibilityLabel="Loading StockMate" style={{ flex: 1, padding: tokens.spacing.lg, gap: tokens.spacing.lg, backgroundColor: colors.background }}>
       <View style={{ gap: 10 }}><Bone width="38%" height={14} /><Bone width="72%" height={34} radius={12} /></View>
