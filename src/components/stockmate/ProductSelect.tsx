@@ -3,9 +3,11 @@ import { ScrollView, View, useWindowDimensions } from 'react-native';
 import { Button, Dialog, Portal, Text, TouchableRipple } from 'react-native-paper';
 import type { Product } from '../../types/models';
 import { Search, StockMateButton } from './ui';
-import { colors, styles, tokens } from '../../theme/stockmateTheme';
+import { tokens } from '../../theme/stockmateTheme';
+import { useColors, useCommon } from '../../theme/ThemeProvider';
 
 export function ProductSelect({ products, value, onChange }: { products: Product[]; value: string; onChange: (id: string) => void }) {
+  const colors = useColors(); const styles = useCommon();
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState('');
   const { height } = useWindowDimensions();

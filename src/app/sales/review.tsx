@@ -8,8 +8,9 @@ import { SaleTotals } from '../../components/stockmate/SaleTotals';
 import { cartLines, money } from '../../services/calculations';
 import { recordSale } from '../../services/sales';
 import { paymentMethods, type SaleLine } from '../../types/models';
-import { styles } from '../../theme/stockmateTheme';
+import { useCommon } from '../../theme/ThemeProvider';
 export default function ReviewSale() {
+  const styles = useCommon();
   const { db, cart, setCart, payment, setPayment, transact, notify } = useShop();
   const [reviewed] = useState<SaleLine[]>(() => { try { return cartLines(db.products, cart); } catch { return []; } });
   const [error, setError] = useState(''); const [busy, setBusy] = useState(false); const saving = useRef(false);

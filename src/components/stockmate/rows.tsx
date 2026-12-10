@@ -1,21 +1,43 @@
 import React from 'react';
 import { View } from 'react-native';
-import { Text, TouchableRipple } from 'react-native-paper';
+import { Text } from 'react-native-paper';
 import { router } from 'expo-router';
 import type { Product, Sale } from '../../types/models';
-import { categoryColors, colors, styles } from '../../theme/stockmateTheme';
+import { categoryColors, fontFamilies } from '../../theme/stockmateTheme';
+import { useColors } from '../../theme/ThemeProvider';
 import { dateTime, money, stockStatus, timeOnly } from '../../services/calculations';
-import { Icon } from './ui';
+import { Icon, IconBadge, type IconName } from './ui';
+import { Pill, ProgressBar, useMarket } from './bento';
+import { Tap } from './motion';
 
 export function StockStatusBadge({ product }: { product: Product }) {
-  const status = stockStatus(product); const out = product.quantity === 0; const low = status === 'Low stock';
-  return <View style={{ alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 6, paddingVertical: 5, paddingHorizontal: 9, borderRadius: 8, backgroundColor: out ? colors.errorBg : low ? colors.warningBg : colors.sage }}><Icon name={out ? 'x-circle' : low ? 'alert-circle' : 'check-circle'} size={16} color={out ? colors.error : low ? colors.warning : colors.primary} /><Text variant="bodySmall" style={{ color: out ? colors.error : low ? colors.warning : colors.primary }}>{status}</Text></View>;
+  const status = stockStatus(product);
+  const out = product.quantity === 0; const low = status === 'Low stock';
+  return <Pill label={status} tone={out || low ? 'warning' : 'success'} icon={out ? 'circle-x' : low ? 'circle-alert' : 'circle-check'} />;
 }
-const categoryIcons = { Pantry: 'package', Dairy: 'droplet', Drinks: 'coffee', Household: 'sun', Bakery: 'box' } as const;
+const categoryIcons: Record<string, IconName> = { Pantry: 'package', Dairy: 'droplet', Drinks: 'coffee', Household: 'box' };
 export function ProductRow({ product, compact = false }: { product: Product; compact?: boolean }) {
-  return <TouchableRipple accessibilityRole="button" accessibilityLabel={`${product.name}, ${money(product.price)}, ${product.quantity} units, ${stockStatus(product)}. Open product details.`} onPress={() => router.push(`/inventory/${product.id}`)} style={{ borderRadius: 16, backgroundColor: colors.surface }} borderless><View style={{ padding: 16, gap: 12 }}><View style={styles.row}><View style={{ width: 48, height: 48, borderRadius: 13, backgroundColor: categoryColors[product.category] ? `${categoryColors[product.category]}14` : colors.soft, justifyContent: 'center', alignItems: 'center' }}><Icon name={categoryIcons[product.category as keyof typeof categoryIcons] ?? 'package'} color={categoryColors[product.category] ?? colors.primary} /></View><View style={styles.grow}><Text variant="titleMedium">{product.name}</Text><Text variant="bodyMedium" style={styles.muted}>{compact ? `${product.quantity} units remaining` : `${product.category}${product.sku ? ` · ${product.sku}` : ''}`}</Text></View><Icon name="chevron-right" size={20} color={colors.muted} /></View><View style={[styles.row, { justifyContent: 'space-between', flexWrap: 'wrap', paddingLeft: compact ? 60 : 0 }]}><StockStatusBadge product={product} />{!compact && <View style={{ alignItems: 'flex-end', gap: 2 }}><Text variant="titleMedium" style={styles.money}>{money(product.price)}</Text><Text variant="bodyMedium" style={styles.muted}>{product.quantity} in stock</Text></View>}</View></View></TouchableRipple>;
+  const colors = useColors();
+  const market = useMarket();
+  const tone = categoryColors[product.category] ?? colors.text;
+  const ratio = Math.min(1, product.quantity / Math.max(1, product.threshold * 3));
+  const warning = stockStatus(product) !== 'In stock';
+  return <Tap accessibilityRole="button" accessibilityLabel={`${product.name}, ${money(product.price)}, ${product.quantity} units, ${stockStatus(product)}. Open product details.`} onPress={() => router.push(`/inventory/${product.id}`)} scaleTo={0.98} style={{ backgroundColor: colors.surface, borderRadius: 22, borderWidth: 1, borderColor: colors.border, padding: 14, gap: 12 }}>
+    <View style={market.row}>
+      <IconBadge name={categoryIcons[product.category] ?? 'package'} size={46} color={tone} bg={`${tone}22`} />
+      <View style={{ flex: 1, minWidth: 0 }}><Text style={[market.label, { fontFamily: fontFamilies.number, fontSize: 15 }]}>{product.name}</Text><Text style={market.small}>{compact ? `${product.quantity} units remaining` : `${money(product.price)} · ${product.category}`}</Text></View>
+      {!compact ? <View style={{ alignItems: 'flex-end' }}><Text style={[market.label, market.number, { fontSize: 17 }]}>{product.quantity}</Text><Text style={market.small}>in stock</Text></View> : <Icon name="chevron-right" size={18} color={colors.muted} />}
+    </View>
+    <View style={[market.row, { gap: 12 }]}>{!compact && <ProgressBar ratio={ratio} color={warning ? colors.alert : colors.success} />}<StockStatusBadge product={product} /></View>
+  </Tap>;
 }
 export function SaleRow({ sale, today = false }: { sale: Sale; today?: boolean }) {
+  const colors = useColors();
+  const market = useMarket();
   const items = sale.lines.reduce((sum, l) => sum + l.quantity, 0);
-  return <TouchableRipple onPress={() => router.push(`/sales/${sale.id}`)} accessibilityRole="button" accessibilityLabel={`Receipt ${sale.receiptNumber}, ${dateTime(sale.timestamp)}, ${items} items, ${sale.paymentMethod}, ${money(sale.total)}`} style={{ backgroundColor: colors.surface, borderRadius: 16 }} borderless><View style={{ padding: 16, gap: 8 }}><View style={styles.row}><View style={{ width: 44, height: 44, borderRadius: 12, backgroundColor: colors.sage, alignItems: 'center', justifyContent: 'center' }}><Icon name="file-text" /></View><View style={styles.grow}><Text variant="titleMedium" style={styles.money}>{sale.receiptNumber}</Text><Text variant="bodyMedium" style={styles.muted}>{today ? timeOnly(sale.timestamp) : dateTime(sale.timestamp)} · {sale.paymentMethod}</Text></View><Icon name="chevron-right" size={20} color={colors.muted} /></View><View style={[styles.row, { justifyContent: 'space-between', paddingLeft: 56, flexWrap: 'wrap' }]}><Text variant="bodyMedium" style={styles.muted}>{items} {items === 1 ? 'item' : 'items'}</Text><Text variant="titleMedium" style={styles.money}>{money(sale.total)}</Text></View></View></TouchableRipple>;
+  return <Tap onPress={() => router.push(`/sales/${sale.id}`)} accessibilityRole="button" accessibilityLabel={`Receipt ${sale.receiptNumber}, ${dateTime(sale.timestamp)}, ${items} items, ${sale.paymentMethod}, ${money(sale.total)}. Open receipt.`} scaleTo={0.98} style={{ backgroundColor: colors.surface, borderRadius: 22, borderWidth: 1, borderColor: colors.border, padding: 14, flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+    <IconBadge name="receipt-text" size={46} />
+    <View style={{ flex: 1, minWidth: 0 }}><Text style={[market.label, market.number, { fontSize: 15 }]}>{sale.receiptNumber}</Text><Text style={market.small}>{today ? timeOnly(sale.timestamp) : dateTime(sale.timestamp)} · {items} {items === 1 ? 'item' : 'items'} · {sale.paymentMethod}</Text></View>
+    <Text style={[market.label, market.number, { fontSize: 15 }]}>{money(sale.total)}</Text>
+  </Tap>;
 }

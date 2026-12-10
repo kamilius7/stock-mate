@@ -12,7 +12,7 @@ The **typecheck**, **lint**, **test** and **doctor** package scripts provide the
 
 ## Included workflows
 
-- Four tabs: Home, Inventory, Sales, More; details/forms/review/receipts are stack routes under `src/app`.
+- Four tabs (Home, Stock, Sales, More) in a floating notched navigation bar with a centre **Sell** button;  details/forms/review/receipts are stack routes under `src/app`.
 - Add/edit products; case-insensitive duplicate-name prevention; name/SKU search and All/Low/Out filters preserved while navigating.
 - Receive deliveries; damage/expiry, resellable returns and counted-total corrections. Live previews, review, large-change warnings and negative-stock prevention.
 - Product movement history with every stock change and links to sale receipts.
@@ -31,7 +31,7 @@ Money is stored as safe integer currency minor units; for XAF one minor unit is 
 
 ## Accessibility and design
 
-Central theme tokens, Inter headings, Atkinson Hyperlegible body with system fallback, 18-point body and 15–16-point supporting text. Native font scaling is enabled; stock states use words and icons; primary controls are at least 48dp. Safe-area-aware tabs, keyboard-aware forms, scrollable confirmation dialogs, wrapping rows and a centered maximum-width tablet layout. Nonessential animation is disabled. Original empty-state illustrations are bundled locally; the brand mark is an original vector composition.
+Central theme tokens, Inter headings, Atkinson Hyperlegible body with system fallback, 18-point body and 15–16-point supporting text. Native font scaling is enabled; stock states use words and icons; primary controls are at least 48dp. Safe-area-aware tabs, keyboard-aware forms, scrollable confirmation dialogs, wrapping rows and a centered maximum-width tablet layout. Motion (staggered reveals, springy presses, tab/Sell button animation) is skipped when the device's Reduce Motion setting is on. Icons are [Lucide](https://lucide.dev) (`lucide-react-native`), including those Paper renders internally. Light and dark themes live in `src/theme` (`ThemeProvider`, `lightColors`/`darkColors`); the choice (Light / Dark / System) is saved on the device and can be changed from More → Appearance or the moon/sun button on each tab. Empty states use Lucide glyphs; the brand mark is an original vector composition.
 
 ## Verification
 

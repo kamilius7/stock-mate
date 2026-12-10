@@ -7,11 +7,12 @@ import { changeStock } from '../services/inventory';
 import { integer, largeChange, money } from '../services/calculations';
 import { Card, Choices, ConfirmDialog, EmptyState, ErrorMessage, Field, Heading, Info, Screen, StockMateButton } from '../components/stockmate/ui';
 import { ProductSelect } from '../components/stockmate/ProductSelect';
-import { styles } from '../theme/stockmateTheme';
+import { useCommon } from '../theme/ThemeProvider';
 
 type StockReason = Exclude<MovementReason, 'Opening stock' | 'Sale'>;
 type Review = { productId: string; name: string; current: number; delta: number; reason: StockReason; cost?: number; note: string };
 export default function StockForm({ mode, initialProductId }: { mode: 'receive' | 'adjust'; initialProductId?: string }) {
+  const styles = useCommon();
   const { db, transact, notify } = useShop();
   const [productId, setProductId] = useState(initialProductId ?? '');
   const product = db.products.find(p => p.id === productId);

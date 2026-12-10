@@ -6,8 +6,9 @@ import { Card, ConfirmDialog, ErrorMessage, Field, Heading, Info, Screen, StockM
 import { integer, largeChange, money } from '../services/calculations';
 import { saveProduct } from '../services/inventory';
 import type { ProductInput } from '../types/models';
-import { styles } from '../theme/stockmateTheme';
+import { useCommon } from '../theme/ThemeProvider';
 export default function ProductForm({ productId }: { productId?: string }) {
+  const styles = useCommon();
   const { db, transact, notify } = useShop();
   const existing = db.products.find(p => p.id === productId);
   const initialQuantity = useRef(existing?.quantity);

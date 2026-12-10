@@ -7,17 +7,34 @@ import { StatusBar } from 'expo-status-bar';
 import { useFonts } from 'expo-font';
 import { Inter_400Regular, Inter_600SemiBold } from '@expo-google-fonts/inter';
 import { ShopProvider, useShop } from '../state/ShopProvider';
-import { colors, createTheme, soraFontSource, tokens } from '../theme/stockmateTheme';
+import { createTheme, soraFontSource, tokens } from '../theme/stockmateTheme';
+import { ThemeProvider, useAppTheme } from '../theme/ThemeProvider';
 import { SkeletonScreen } from '../components/stockmate/SkeletonScreen';
+import { PaperIcon } from '../components/stockmate/icons';
 
 export const unstable_settings = { initialRouteName: '(tabs)' };
 function Navigator() {
   const { notice, notify } = useShop();
-  return <><Stack screenOptions={{ headerShown: false, animation: 'fade', animationDuration: 220, contentStyle: { backgroundColor: colors.background } }}><Stack.Screen name="(tabs)" /></Stack><Snackbar visible={!!notice} onDismiss={() => notify('')} duration={4500} action={{ label: 'Dismiss', onPress: () => notify('') }} style={{ marginBottom: 100, backgroundColor: colors.text }}>{notice}</Snackbar></>;
+  const { colors } = useAppTheme();
+  return <><Stack screenOptions={{ headerShown: false, animation: 'slide_from_right', animationDuration: 260, contentStyle: { backgroundColor: colors.background } }}><Stack.Screen name="(tabs)" options={{ animation: 'fade' }} /></Stack><Snackbar visible={!!notice} onDismiss={() => notify('')} duration={4500} action={{ label: 'Dismiss', onPress: () => notify('') }} style={{ marginBottom: 112, borderRadius: 18, backgroundColor: colors.text }} theme={{ colors: { inverseOnSurface: colors.background, inversePrimary: colors.accent } }}>{notice}</Snackbar></>;
+}
+function Shell() {
+  const [bodyReady, bodyError] = useFonts({ Inter: Inter_400Regular, InterSemiBold: Inter_600SemiBold });
+  const [headingsReady, headingsError] = useFonts({ SoraSemiBold: soraFontSource });
+  const { colors, scheme, reduceMotion } = useAppTheme();
+  // Fall back to system fonts if a font cannot load (for example, offline) instead of staying on the skeleton.
+  const loaded = bodyReady; const headingsLoaded = headingsReady;
+  if ((!bodyReady && !bodyError) || (!headingsReady && !headingsError)) return <SkeletonScreen />;
+  return <PaperProvider theme={createTheme(scheme, colors, loaded, headingsLoaded, reduceMotion)} settings={{ icon: PaperIcon }}>
+    <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} backgroundColor={colors.background} />
+    <View style={{ flex: 1, backgroundColor: colors.background }}>
+      {/* eslint-disable-next-line @typescript-eslint/no-require-imports */}
+      <ImageBackground source={require('../assets/market-texture.png')} resizeMode="cover" style={{ flex: 1 }} imageStyle={{ opacity: scheme === 'dark' ? 0.05 : 0.14 }}>
+        <View style={{ flex: 1, width: '100%', maxWidth: tokens.contentWidth, alignSelf: 'center', backgroundColor: scheme === 'dark' ? 'rgba(10, 10, 11, 0.94)' : 'rgba(244, 244, 241, 0.92)' }}><ShopProvider><Navigator /></ShopProvider></View>
+      </ImageBackground>
+    </View>
+  </PaperProvider>;
 }
 export default function RootLayout() {
-  const [loaded] = useFonts({ Inter: Inter_400Regular, InterSemiBold: Inter_600SemiBold });
-  const [headingsLoaded] = useFonts({ SoraSemiBold: soraFontSource });
-  if (!loaded || !headingsLoaded) return <SafeAreaProvider style={{ backgroundColor: colors.background }}><SkeletonScreen /></SafeAreaProvider>;
-  return <SafeAreaProvider style={{ backgroundColor: colors.background }}><PaperProvider theme={createTheme(loaded, headingsLoaded)}><StatusBar style="dark" backgroundColor={colors.background} /><ImageBackground source={require('../assets/market-texture.png')} resizeMode="cover" style={{ flex: 1 }} imageStyle={{ opacity: 0.18 }}><View style={{ flex: 1, width: '100%', maxWidth: tokens.contentWidth, alignSelf: 'center', backgroundColor: 'rgba(244, 247, 245, 0.9)' }}><ShopProvider><Navigator /></ShopProvider></View></ImageBackground></PaperProvider></SafeAreaProvider>;
+  return <SafeAreaProvider><ThemeProvider><Shell /></ThemeProvider></SafeAreaProvider>;
 }
