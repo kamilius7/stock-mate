@@ -30,9 +30,9 @@ export default function NewSale() {
   const single = width < 340 || fontScale > 1.4;
   return <SafeAreaView edges={['top', 'left', 'right']} style={market.screen}><KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
     <ScrollView keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} contentContainerStyle={[market.content, market.body, { paddingTop: 12, paddingBottom: 20 }]}>
-      <View style={market.section}><View style={[market.row, { flex: 1 }]}><IconTap name="arrow-left" label="Back" onPress={() => router.canGoBack() ? router.back() : router.replace('/')} /><Text accessibilityRole="header" style={[market.title, { flex: 1, fontSize: 26 }]}>New sale</Text></View><Pill tone="info" label="Demo data" /></View>
+      <View style={market.section}><View style={[market.row, { flex: 1 }]}><IconTap name="arrow-left" label="Back" onPress={() => router.canGoBack() ? router.back() : router.replace('/')} /><Text accessibilityRole="header" style={[market.title, { flex: 1, fontSize: 26 }]}>New sale</Text></View>{db.demo && <Pill tone="info" label="Demo data" />}</View>
       <Search value={query} onChangeText={setQuery} placeholder="Search a product" />
-      <View style={market.section}><Text style={market.label}>All products</Text><Text style={market.small}>Tap to add to your ticket</Text></View>
+      <View style={market.section}><Text style={market.label}>All products</Text></View>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 12 }}>{products.map((p, i) => {
         const tone = categoryColors[p.category] ?? colors.text;
         const quantity = cart[p.id] ?? 0;
@@ -57,6 +57,6 @@ export default function NewSale() {
         <StockMateButton mode="text" onPress={() => selected.length ? setCancel(true) : leave()}>Cancel sale</StockMateButton>
       </ScrollView>
     </View>
-    <ConfirmDialog visible={cancel} title="Discard this sale?" onCancel={() => setCancel(false)} onConfirm={leave} confirmLabel="Discard sale"><Text>This clears the cart. No sale has been recorded and stock will not change.</Text></ConfirmDialog>
+    <ConfirmDialog visible={cancel} title="Discard this sale?" onCancel={() => setCancel(false)} onConfirm={leave} confirmLabel="Discard sale"><Text>This clears the cart.</Text></ConfirmDialog>
   </KeyboardAvoidingView></SafeAreaView>;
 }

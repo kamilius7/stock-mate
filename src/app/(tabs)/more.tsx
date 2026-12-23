@@ -41,11 +41,6 @@ export default function More() {
       <IconBadge name={a.icon} size={42} bg={a.warn ? colors.surface : colors.soft} color={a.warn ? colors.alert : colors.text} />
       <View style={{ gap: 2 }}><View style={market.row}><Text style={[market.label, market.number, { flex: 1 }]}>{a.title}</Text><Icon name="chevron-right" size={16} color={colors.muted} /></View><Text style={market.small}>{a.description}</Text></View>
     </Tile>)}</View>
-    <SectionTitle title="Made for the everyday" />
-    <Tile><View style={market.row}><IconBadge name="smartphone" size={34} /><Text style={[market.label, market.number, { flex: 1 }]}>Your shop stays on this device</Text></View><Text style={market.small}>{db.demo
-      ? 'This shop contains demo products and sales. Changes are saved only on this device. Removing the app or clearing its storage deletes this data. There is no cloud backup or account.'
-      : 'Your products, sales and receipts are saved only on this device. Removing the app or clearing its storage deletes this data. There is no cloud backup, so keep your phone safe.'}</Text></Tile>
-    <Tile><View style={market.row}><IconBadge name="info" size={34} bg={colors.infoBg} color={colors.info} /><Text style={[market.label, market.number, { flex: 1 }]}>Stock and sales, not payments</Text></View><Text style={market.small}>StockMate records stock and sales, not payments. Taxes and discounts are not configured in this version. Estimated gross profit does not include shop expenses.</Text></Tile>
     <SectionTitle title="Shop data" />
     <Tile tone="warning" style={{ gap: 12 }}>
       <View style={market.row}><IconBadge name="triangle-alert" size={38} bg={colors.surface} color={colors.alert} /><Text style={[market.label, market.number, { flex: 1, color: colors.alert }]}>Start over with a clean shop</Text></View>
@@ -59,7 +54,7 @@ export default function More() {
     <View style={[market.row, { justifyContent: 'center', paddingVertical: 8 }]}><Icon name="circle-check" size={16} color={colors.muted} /><Text style={market.small}>StockMate · Version {version}</Text></View>
     <ConfirmDialog visible={confirmReset} title="Reset shop data?" onCancel={() => setConfirmReset(false)} onConfirm={() => void reset()} busy={resetting} confirmLabel="Erase everything">
       <Text variant="bodyLarge">This permanently deletes <Text style={{ fontWeight: '700' }}>{db.products.length} products, {db.sales.length} receipts and the whole stock history</Text> on this device, then restarts first-launch setup.</Text>
-      <Text variant="bodyMedium" style={{ color: colors.muted }}>StockMate keeps no cloud copy, so erased data cannot be recovered. Consider sharing or noting down important receipts first.</Text>
+      <Text variant="bodyMedium" style={{ color: colors.muted }}>StockMate keeps no cloud copy — this cannot be undone.</Text>
     </ConfirmDialog>
   </TabScreen>;
 }

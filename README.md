@@ -32,6 +32,16 @@ There is no sign-in and no server. **The shop created on the device is the accou
 - Today, Last 7 days (today plus preceding six calendar days) and All time revenue, sales/items and estimated gross profit.
 - Editable shop name/contact/address. Currency: XAF (exponent zero, safe integer whole francs).
 
+## Permissions
+
+**Users never authorize anything.** The app requests no runtime permissions on either platform:
+
+- Android: `android.permissions: []` plus `blockedPermissions` for `INTERNET`, `READ_EXTERNAL_STORAGE` and `WRITE_EXTERNAL_STORAGE` (the latter two are auto-added by `expo-file-system`'s config plugin; the app never touches the file system or network, so they are removed from the final manifest with `tools:node="remove"`). No camera, location, notifications, contacts, microphone or media access.
+- iOS: no usage-description keys required.
+- On-device storage (AsyncStorage) and the Android/iOS system share sheet need no grants.
+
+Caveat for development: the blocked `INTERNET` permission applies to the generated manifest, so **development-client builds** (which need Metro over the network) must re-enable it — use Expo Go or release/preview builds instead, or remove `INTERNET` from `blockedPermissions` while developing a dev client.
+
 ## Local data and calculations
 
 AsyncStorage persists one versioned typed shop snapshot. Repository transactions are serialized and published only after the complete write succeeds. An invalid saved snapshot is not silently overwritten with demo data — corrupt data blocks the app with a retry screen instead. This is on-device storage, not an encrypted backup or multi-device database. Deleting the app or clearing storage can remove it permanently.

@@ -25,13 +25,13 @@ export default function ReviewSale() {
     } catch (e) { setError(e instanceof Error ? e.message : 'Unable to save on this device. No sale was recorded.'); }
     finally { saving.current = false; setBusy(false); }
   }
-  return <Screen title="Review sale" subtitle="One last check before you record it." back footer={reviewed.length ? <><ErrorMessage message={error} /><StockMateButton icon="check" onPress={() => void confirm()} loading={busy}>Confirm sale</StockMateButton><StockMateButton mode="text" disabled={busy} onPress={() => router.canGoBack() ? router.back() : router.replace('/sales/new')}>Back to cart</StockMateButton></> : undefined}>
+  return <Screen title="Review sale" back footer={reviewed.length ? <><ErrorMessage message={error} /><StockMateButton icon="check" onPress={() => void confirm()} loading={busy}>Confirm sale</StockMateButton><StockMateButton mode="text" disabled={busy} onPress={() => router.canGoBack() ? router.back() : router.replace('/sales/new')}>Back to cart</StockMateButton></> : undefined}>
     {!reviewed.length ? <EmptyState kind="sales" title="Your cart needs a check" message="Add products and make sure their quantities are available before reviewing." action="Back to cart" onPress={() => router.canGoBack() ? router.back() : router.replace('/sales/new')} /> : <>
       <Heading>Items in this sale</Heading><Card>{reviewed.map((l, i) => <View key={l.productId} style={{ gap: 8 }}><Text variant="titleMedium">{l.name}</Text><View style={[styles.row, { justifyContent: 'space-between', flexWrap: 'wrap' }]}><Text variant="bodyMedium" style={styles.muted}>{l.quantity} × {money(l.unitPrice)}</Text><Text variant="titleMedium" style={styles.money}>{money(l.lineTotal)}</Text></View>{i < reviewed.length - 1 && <View style={[styles.divider, { marginVertical: 8 }]} />}</View>)}</Card><Card><SaleTotals lines={reviewed} /></Card>
       <Heading>Recorded payment method</Heading><Text variant="bodyLarge">How did the customer pay?</Text><Choices value={payment} onChange={setPayment} options={paymentMethods.map(value => ({ value, label: value }))} />
-      <Info>StockMate only records the payment method. Collect or verify payment separately before confirming. The app does not take or process payments.</Info>
+      <Info>StockMate records the method only — collect payment separately.</Info>
       {reviewed.some(l => l.unitCost === null) && <Info warning>Some items have no recorded purchase cost. Estimated gross profit for this sale will be incomplete.</Info>}
-      <Text variant="bodyMedium" style={styles.muted}>Confirming creates a receipt and deducts these units from stock. No tax or discount rule is configured.</Text>
+      <Text variant="bodyMedium" style={styles.muted}>Confirming creates a receipt and deducts stock.</Text>
     </>}
   </Screen>;
 }

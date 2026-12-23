@@ -6,16 +6,16 @@ import type { Shop } from '../types/models';
 import type { StartMode } from '../services/storage';
 import { useColors } from '../theme/ThemeProvider';
 import { BrandMark, ErrorMessage, Field, Icon, IconBadge, Info, StockMateButton, type IconName } from '../components/stockmate/ui';
-import { Pill, useMarket } from '../components/stockmate/bento';
+import { useMarket } from '../components/stockmate/bento';
 import { Reveal, Tap } from '../components/stockmate/motion';
 
 type Step = 'welcome' | 'shop' | 'start';
 const steps: Step[] = ['welcome', 'shop', 'start'];
 
 const highlights: { icon: IconName; title: string; message: string }[] = [
-  { icon: 'smartphone', title: 'Works fully offline', message: 'No internet, sign-in or password. Your shop account lives on this device only.' },
-  { icon: 'package', title: 'Stock that counts itself', message: 'Every sale, delivery and correction updates your shelves and is kept in the history.' },
-  { icon: 'receipt-text', title: 'Receipts in a few taps', message: 'Record a sale, share the receipt and see today’s revenue at a glance.' },
+  { icon: 'smartphone', title: 'Works fully offline', message: 'No internet, sign-in or password.' },
+  { icon: 'package', title: 'Stock that counts itself', message: 'Sales, deliveries and corrections update your shelves.' },
+  { icon: 'receipt-text', title: 'Receipts in a few taps', message: 'Record a sale and share the receipt.' },
 ];
 
 function Progress({ step }: { step: Step }) {
@@ -53,8 +53,8 @@ export function Onboarding({ onComplete }: { onComplete: (shop: Shop, mode: Star
     }
   }
   const modes: { value: StartMode; icon: IconName; title: string; message: string }[] = [
-    { value: 'empty', icon: 'package-open', title: 'Start with an empty shop', message: 'No sample records. Add your own products and make your first sale.' },
-    { value: 'demo', icon: 'sparkles', title: 'Explore demo data first', message: 'A sample shop with products, sales and receipts, clearly labeled as demo. Reset anytime from More.' },
+    { value: 'empty', icon: 'package-open', title: 'Start with an empty shop', message: 'Add your own products and make your first sale.' },
+    { value: 'demo', icon: 'sparkles', title: 'Explore demo data first', message: 'Sample products, sales and receipts, labeled as demo.' },
   ];
 
   const footer = step === 'welcome'
@@ -81,19 +81,18 @@ export function Onboarding({ onComplete }: { onComplete: (shop: Shop, mode: Star
               <View style={{ flex: 1, minWidth: 0, gap: 4 }}><Text style={market.heading}>{h.title}</Text><Text style={market.small}>{h.message}</Text></View>
             </View>
           </Reveal>)}
-          <Reveal index={highlights.length + 2}><Info>First time here? This one-minute setup creates your shop on this device. Returning shop owners go straight to their shelves — this screen only appears once.</Info></Reveal>
         </>}
 
         {step === 'shop' && <>
           <Reveal index={1} style={{ gap: 6, paddingTop: 12 }}>
             <Text accessibilityRole="header" style={market.title}>Your shop</Text>
-            <Text style={market.small}>These details appear on every receipt. You can change them later in More → Shop details.</Text>
+            <Text style={market.small}>Shown on receipts. You can change them later.</Text>
           </Reveal>
           <Reveal index={2} style={{ gap: 16 }}>
             <Field label="Shop name" value={name} onChangeText={v => { setName(v); setNameError(''); }} error={nameError} placeholder="Stockmate" />
             <Field label="Contact details" optional value={contact} onChangeText={setContact} placeholder="Phone or email" />
             <Field label="Shop address" optional value={address} onChangeText={setAddress} placeholder="Street and town" multiline />
-            <Info>Currency: XAF · whole francs. No account or password is needed — the shop you create here is your account, stored only on this device.</Info>
+            <Info>Currency: XAF · whole francs.</Info>
           </Reveal>
         </>}
 
@@ -115,7 +114,6 @@ export function Onboarding({ onComplete }: { onComplete: (shop: Shop, mode: Star
                 <Text style={market.small}>{option.message}</Text>
               </Tap>;
             })}
-            <View style={{ paddingTop: 4 }}><Pill tone="info" icon="smartphone" label="Saved on this device · No internet needed" /></View>
           </Reveal>
         </>}
       </ScrollView>
