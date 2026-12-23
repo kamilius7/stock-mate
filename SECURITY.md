@@ -14,7 +14,7 @@ Audit date: 2026-12-23 · Scope: full repository (`src/`, configuration, depende
 ## 2. Network surface
 
 - **Runtime network calls: zero.** The only remote dependency (the Sora heading font, fetched at runtime) is now bundled locally via `@expo-google-fonts/sora`; the app makes no HTTP requests and imports no networking library.
-- Android release declares **no permissions** and goes further: `blockedPermissions` strips `INTERNET`, `READ_EXTERNAL_STORAGE` and `WRITE_EXTERNAL_STORAGE` (auto-added by `expo-file-system`'s config plugin) from the final merged manifest via `tools:node="remove"`. The release app cannot open a socket or touch shared storage. `usesCleartextTraffic` is explicitly `false` via `expo-build-properties`. Caveat: development-client builds need `INTERNET` for Metro — see README §Permissions.
+- Android release declares **one auto-granted permission** (`VIBRATE`, haptics) and strips everything else: `blockedPermissions` removes `INTERNET`, `READ_EXTERNAL_STORAGE`, `WRITE_EXTERNAL_STORAGE` (auto-added by `expo-file-system`'s config plugin) and `SYSTEM_ALERT_WINDOW` (React Native's debug-only dev overlay) from the final merged manifest via `tools:node="remove"` — verified with `expo prebuild`. The release app cannot open a socket or touch shared storage. `usesCleartextTraffic` is explicitly `false` via `expo-build-properties`. Caveat: development-client builds need `INTERNET` for Metro — see README §Permissions.
 - The only external URL in the codebase is a static marketing link in an unused dev component (`src/components/made-with-dyad.tsx`); it is not referenced by any app screen.
 
 ## 3. Input and business-logic safety

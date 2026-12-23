@@ -34,13 +34,14 @@ There is no sign-in and no server. **The shop created on the device is the accou
 
 ## Permissions
 
-**Users never authorize anything.** The app requests no runtime permissions on either platform:
+**Users never see a permission prompt.** Verified against the real merged manifest (`expo prebuild`): the release app declares exactly one permission and removes everything else.
 
-- Android: `android.permissions: []` plus `blockedPermissions` for `INTERNET`, `READ_EXTERNAL_STORAGE` and `WRITE_EXTERNAL_STORAGE` (the latter two are auto-added by `expo-file-system`'s config plugin; the app never touches the file system or network, so they are removed from the final manifest with `tools:node="remove"`). No camera, location, notifications, contacts, microphone or media access.
+- **Kept: `VIBRATE`** — a normal, install-time, auto-granted permission for haptic feedback. Users are never asked about it; it cannot read data.
+- **Removed via `blockedPermissions`** (`tools:node="remove"` in the merged manifest): `INTERNET`, `READ_EXTERNAL_STORAGE`, `WRITE_EXTERNAL_STORAGE` (auto-added by `expo-file-system`'s config plugin — the app never touches the file system or network) and `SYSTEM_ALERT_WINDOW` (React Native's debug-only dev overlay; inert in release). No camera, location, notifications, contacts, microphone or media access anywhere in the app.
 - iOS: no usage-description keys required.
 - On-device storage (AsyncStorage) and the Android/iOS system share sheet need no grants.
 
-Caveat for development: the blocked `INTERNET` permission applies to the generated manifest, so **development-client builds** (which need Metro over the network) must re-enable it — use Expo Go or release/preview builds instead, or remove `INTERNET` from `blockedPermissions` while developing a dev client.
+Caveat for development: the blocked permissions apply to the generated manifest, so **development-client builds** (which need Metro over the network and the dev overlay) must re-enable them — use Expo Go or release/preview builds instead, or temporarily trim `blockedPermissions` while developing a dev client.
 
 ## Local data and calculations
 

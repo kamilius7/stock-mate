@@ -41,7 +41,7 @@ eas submit --platform android --profile production  # → uploads to the INTERNA
 | Data safety form | "No data collected", "No data shared", "Data is not encrypted in transit — the app does not transmit data", no ads, no analytics. Matches `SECURITY.md` §6. |
 | Ads declaration | No ads. |
 | App access | "All functionality is available without special access" (no logins). |
-| Permissions | None — the merged manifest declares no permissions at all (`blockedPermissions` strips the ones `expo-file-system` auto-adds). Users never see a permission prompt. |
+| Permissions | Only `VIBRATE` (auto-granted haptics) — verified in the merged manifest. `INTERNET`, external storage and overlay permissions are stripped; users never see a permission prompt. |
 | Content rating | Fill the questionnaire — all answers "No" → expected rating: Everyone. |
 | Target audience | 18+ (business tool) to stay clear of the Families policy. |
 | News apps / COVID / government | All "No". |
