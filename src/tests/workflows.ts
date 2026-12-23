@@ -4,6 +4,7 @@ import { saveProduct, changeStock } from '../services/inventory';
 import { cartLines, filterSales, integer, largeChange, money, stockStatus, summary } from '../services/calculations';
 import { recordSale } from '../services/sales';
 import { createEmpty, createRepository, type LocalStorageAdapter } from '../services/repository';
+import { addUser, changePassword, removeUser, validateCredentials } from '../services/users';
 import type { Shop } from '../types/models';
 
 function memoryStorage(initial: string | null = null) {
@@ -115,6 +116,25 @@ async function check() {
   assert.equal((await createRepository(adapter).load())?.products.find(p => p.id === id)?.quantity, 7);
   await assert.rejects(repo.restore({ version: 99, junk: true }), /not a valid StockMate backup/);
   assert.equal((await createRepository(adapter).load())?.products.find(p => p.id === id)?.quantity, 7);
-  console.log('PASS: add → receive → damage → return → correct → sell → receipt; duplicate/invalid inputs; stock limits; integer totals; cost snapshots; filters; movement consistency; first-launch onboarding (empty/demo); reset; serialized persistence; failed-write safety; reload; corrupt-data protection; backup restore.');
+
+  // v1 → v2 migration: an old snapshot (no logins) loads with an empty users array; login rules hold.
+  const v1 = JSON.parse(original) as Record<string, unknown>;
+  v1.version = 1; delete v1.users;
+  const { adapter: migAdapter } = memoryStorage(JSON.stringify(v1));
+  const migrated = await createRepository(migAdapter).load();
+  assert.equal(migrated?.version, 2);
+  assert.deepEqual(migrated?.users, []);
+  const stamp = new Date().toISOString();
+  const mama = { id: 'u1', username: 'Mama', salt: 's1', passHash: 'h1', createdAt: stamp };
+  const withUser = addUser(migrated!, mama);
+  assert.throws(() => addUser(withUser, { ...mama, id: 'u2', username: ' mama ' }), /already taken/);
+  assert.throws(() => removeUser(withUser, 'u1'), /last login/);
+  const twoUsers = addUser(withUser, { ...mama, id: 'u2', username: 'Carrefour' });
+  assert.equal(removeUser(twoUsers, 'u1').users.length, 1);
+  assert.equal(changePassword(twoUsers, 'u2', 's2', 'h2').users.find(u => u.id === 'u2')?.passHash, 'h2');
+  assert.ok(validateCredentials('A', 'password') && validateCredentials('Mama', '123') && !validateCredentials('Mama', 'password'));
+  const committed = await repo.transact(current => ({ db: addUser(current, mama), result: null }));
+  assert.equal(committed.db.users.length, 1);
+  console.log('PASS: add → receive → damage → return → correct → sell → receipt; duplicate/invalid inputs; stock limits; integer totals; cost snapshots; filters; movement consistency; first-launch onboarding (empty/demo); reset; serialized persistence; failed-write safety; reload; corrupt-data protection; backup restore; v1→v2 migration; login rules.');
 }
 check().catch(error => { console.error(error); process.exitCode = 1; });

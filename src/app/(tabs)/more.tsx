@@ -28,6 +28,7 @@ export default function More() {
     { title: 'Receive stock', icon: 'download', onPress: () => router.push('/inventory/receive') },
     { title: 'Low-stock items', icon: 'circle-alert', warn: true, onPress: () => { setFilter('low'); setSearch(''); router.navigate('/inventory'); } },
     { title: 'Shop details', icon: 'store', onPress: () => router.push('/settings/shop') },
+    { title: 'Users & login', icon: 'users', onPress: () => router.push('/settings/users') },
     { title: 'Reports', icon: 'chart-column', onPress: () => router.push('/reports') },
   ];
   async function reset() {

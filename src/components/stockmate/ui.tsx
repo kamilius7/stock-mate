@@ -60,11 +60,11 @@ export function ErrorMessage({ message }: { message: string }) {
   const colors = useColors();
   return message ? <Text accessibilityRole="alert" accessibilityLiveRegion="polite" variant="bodyMedium" style={{ color: colors.error, padding: 12, borderRadius: 12, backgroundColor: colors.errorBg, overflow: 'hidden' }}>{message}</Text> : null;
 }
-export function Field({ label, value, onChangeText, placeholder, numeric = false, optional = false, error, helper, multiline = false }: { label: string; value: string; onChangeText: (v: string) => void; placeholder?: string; numeric?: boolean; optional?: boolean; error?: string; helper?: string; multiline?: boolean }) {
+export function Field({ label, value, onChangeText, placeholder, numeric = false, optional = false, error, helper, multiline = false, secret = false }: { label: string; value: string; onChangeText: (v: string) => void; placeholder?: string; numeric?: boolean; optional?: boolean; error?: string; helper?: string; multiline?: boolean; secret?: boolean }) {
   const colors = useColors();
   const common = useCommon();
   const fullLabel = `${label} (${optional ? 'optional' : 'required'})`;
-  return <View style={{ gap: 6 }}><Text variant="bodyMedium">{fullLabel}</Text><TextInput mode="outlined" value={value} onChangeText={onChangeText} accessibilityLabel={fullLabel} placeholder={placeholder} placeholderTextColor={colors.muted} keyboardType={numeric ? 'number-pad' : 'default'} inputMode={numeric ? 'numeric' : 'text'} multiline={multiline} error={!!error} style={{ backgroundColor: colors.surface, fontSize: 18 }} outlineColor={colors.border} activeOutlineColor={colors.text} outlineStyle={{ borderRadius: 14 }} />{error ? <ErrorMessage message={error} /> : helper ? <Text variant="bodyMedium" style={common.muted}>{helper}</Text> : null}</View>;
+  return <View style={{ gap: 6 }}><Text variant="bodyMedium">{fullLabel}</Text><TextInput mode="outlined" value={value} onChangeText={onChangeText} accessibilityLabel={fullLabel} placeholder={placeholder} placeholderTextColor={colors.muted} keyboardType={numeric ? 'number-pad' : 'default'} inputMode={numeric ? 'numeric' : 'text'} multiline={multiline} secureTextEntry={secret} autoCapitalize={secret ? 'none' : 'sentences'} autoCorrect={!secret} error={!!error} style={{ backgroundColor: colors.surface, fontSize: 18 }} outlineColor={colors.border} activeOutlineColor={colors.text} outlineStyle={{ borderRadius: 14 }} />{error ? <ErrorMessage message={error} /> : helper ? <Text variant="bodyMedium" style={common.muted}>{helper}</Text> : null}</View>;
 }
 export function Search({ value, onChangeText, placeholder = 'Search name or SKU' }: { value: string; onChangeText: (v: string) => void; placeholder?: string }) {
   const colors = useColors();

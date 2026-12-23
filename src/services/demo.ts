@@ -21,7 +21,7 @@ export function createDemo(): Database {
     { id: 'coffee', name: 'Ground coffee · 250 g', category: 'Pantry', price: 2500, cost: null, quantity: 14, threshold: 4, sku: 'PAN-004' },
     { id: 'tea', name: 'Breakfast tea · 25 bags', category: 'Drinks', price: 1800, cost: 1250, quantity: 18, threshold: 4, sku: 'DRK-002' },
   ];
-  let db: Database = { version: 1, demo: true, shop: { name: 'Stockmate', currency: 'XAF', contact: '', address: '' }, products,
+  let db: Database = { version: 2, demo: true, shop: { name: 'Stockmate', currency: 'XAF', contact: '', address: '' }, products, users: [],
     sales: [], nextReceipt: 1001, movements: products.map(p => ({ id: `opening-${p.id}`, productId: p.id, reason: 'Opening stock', timestamp: timestamp(12, 8), delta: p.quantity, resultingQuantity: p.quantity, note: 'Demo opening stock' })) };
   const delivery = changeStock(db, 'rice', 10, 'Delivery', 'Demo delivery · local wholesaler', 35);
   delivery.movements[delivery.movements.length - 1].timestamp = timestamp(10, 9, 15);

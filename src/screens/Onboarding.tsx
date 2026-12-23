@@ -5,15 +5,16 @@ import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
 import type { Shop } from '../types/models';
 import type { StartMode } from '../services/storage';
 import { useColors } from '../theme/ThemeProvider';
+import { validateCredentials } from '../services/users';
 import { BrandMark, ErrorMessage, Field, Icon, IconBadge, Info, StockMateButton, type IconName } from '../components/stockmate/ui';
 import { useMarket } from '../components/stockmate/bento';
 import { Reveal, Tap } from '../components/stockmate/motion';
 
-type Step = 'welcome' | 'shop' | 'start';
-const steps: Step[] = ['welcome', 'shop', 'start'];
+type Step = 'welcome' | 'shop' | 'security' | 'start';
+const steps: Step[] = ['welcome', 'shop', 'security', 'start'];
 
 const highlights: { icon: IconName; title: string; message: string }[] = [
-  { icon: 'smartphone', title: 'Works fully offline', message: 'No internet, sign-in or password.' },
+  { icon: 'smartphone', title: 'Works fully offline', message: 'No internet needed — with an optional login lock.' },
   { icon: 'package', title: 'Stock that counts itself', message: 'Sales, deliveries and corrections update your shelves.' },
   { icon: 'receipt-text', title: 'Receipts in a few taps', message: 'Record a sale and share the receipt.' },
 ];
@@ -25,7 +26,7 @@ function Progress({ step }: { step: Step }) {
 }
 
 /** First-launch setup. Shown only when no shop exists on this device; returning users never see it. */
-export function Onboarding({ onComplete }: { onComplete: (shop: Shop, mode: StartMode) => Promise<void> }) {
+export function Onboarding({ onComplete }: { onComplete: (shop: Shop, mode: StartMode, credentials?: { username: string; password: string }) => Promise<void> }) {
   const colors = useColors();
   const market = useMarket();
   const insets = useSafeAreaInsets();
@@ -35,19 +36,29 @@ export function Onboarding({ onComplete }: { onComplete: (shop: Shop, mode: Star
   const [address, setAddress] = useState('');
   const [mode, setMode] = useState<StartMode>('empty');
   const [agreed, setAgreed] = useState(false);
+  const [username, setUsername] = useState('');
+  const [password, setPassword] = useState('');
   const [nameError, setNameError] = useState('');
+  const [secError, setSecError] = useState('');
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
 
   function continueFromShop() {
     if (!name.trim()) { setNameError('Enter a shop name.'); return; }
-    setNameError(''); setStep('start');
+    setNameError(''); setStep('security');
+  }
+  // Optional login lock: both fields blank = skip; one filled = complete both.
+  function continueFromSecurity() {
+    if (!username.trim() && !password) { setSecError(''); setStep('start'); return; }
+    const invalid = validateCredentials(username, password);
+    if (invalid) { setSecError(invalid); return; }
+    setSecError(''); setStep('start');
   }
   async function finish() {
     if (busy) return;
     setBusy(true); setError('');
     try {
-      await onComplete({ name: name.trim(), contact: contact.trim(), address: address.trim(), currency: 'XAF' }, mode);
+      await onComplete({ name: name.trim(), contact: contact.trim(), address: address.trim(), currency: 'XAF' }, mode, username.trim() ? { username, password } : undefined);
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Unable to create your shop. Please try again.');
       setBusy(false);
@@ -62,7 +73,9 @@ export function Onboarding({ onComplete }: { onComplete: (shop: Shop, mode: Star
     ? <StockMateButton icon="arrow-right" onPress={() => setStep('shop')}>Set up your shop</StockMateButton>
     : step === 'shop'
       ? <><StockMateButton onPress={continueFromShop}>Continue</StockMateButton><StockMateButton mode="text" onPress={() => setStep('welcome')}>Back</StockMateButton></>
-      : <><ErrorMessage message={error} /><StockMateButton disabled={!agreed} onPress={() => void finish()} loading={busy}>Open my shop</StockMateButton><StockMateButton mode="text" disabled={busy} onPress={() => setStep('shop')}>Back</StockMateButton></>;
+      : step === 'security'
+        ? <><StockMateButton onPress={continueFromSecurity}>{username.trim() || password ? 'Continue' : 'Skip for now'}</StockMateButton><StockMateButton mode="text" onPress={() => setStep('shop')}>Back</StockMateButton></>
+        : <><ErrorMessage message={error} /><StockMateButton disabled={!agreed} onPress={() => void finish()} loading={busy}>Open my shop</StockMateButton><StockMateButton mode="text" disabled={busy} onPress={() => setStep('security')}>Back</StockMateButton></>;
 
   return <SafeAreaView edges={['top', 'left', 'right']} style={{ flex: 1, backgroundColor: colors.background }}>
     <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
@@ -94,6 +107,19 @@ export function Onboarding({ onComplete }: { onComplete: (shop: Shop, mode: Star
             <Field label="Contact details" optional value={contact} onChangeText={setContact} placeholder="Phone or email" />
             <Field label="Shop address" optional value={address} onChangeText={setAddress} placeholder="Street and town" multiline />
             <Info>Currency: XAF · whole francs.</Info>
+          </Reveal>
+        </>}
+
+        {step === 'security' && <>
+          <Reveal index={1} style={{ gap: 6, paddingTop: 12 }}>
+            <Text accessibilityRole="header" style={market.title}>Lock your shop?</Text>
+            <Text style={market.small}>Optional. With a login, StockMate asks for it each time the app opens.</Text>
+          </Reveal>
+          <Reveal index={2} style={{ gap: 16 }}>
+            <Field label="Username" value={username} onChangeText={v => { setUsername(v); setSecError(''); }} placeholder="e.g. Mama" />
+            <Field label="Password" secret value={password} onChangeText={v => { setPassword(v); setSecError(''); }} placeholder="At least 4 characters" />
+            <ErrorMessage message={secError} />
+            <Info>No password recovery — a forgotten password means resetting the shop. Add more logins later under More → Users &amp; login.</Info>
           </Reveal>
         </>}
 

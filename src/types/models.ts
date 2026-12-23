@@ -13,6 +13,9 @@ export type PaymentMethod = typeof paymentMethods[number];
 export type Shop = { name: string; contact: string; address: string; currency: 'XAF' };
 export type SaleLine = { productId: string; name: string; quantity: number; unitPrice: number; unitCost: number | null; lineTotal: number };
 export type Sale = { id: string; receiptNumber: string; timestamp: string; lines: SaleLine[]; subtotal: number; total: number; paymentMethod: PaymentMethod; shop: Shop; demo: boolean };
-export type Database = { version: 1; demo: boolean; shop: Shop; products: Product[]; sales: Sale[]; movements: StockMovement[]; nextReceipt: number };
+/** On-device login account. Passwords are never stored — only a salted SHA-256 hash. */
+export type ShopUser = { id: string; username: string; salt: string; passHash: string; createdAt: string };
+/** v1 → v2 added `users`; v1 snapshots are migrated on load/restore. */
+export type Database = { version: 1 | 2; demo: boolean; shop: Shop; products: Product[]; sales: Sale[]; movements: StockMovement[]; nextReceipt: number; users: ShopUser[] };
 export type Cart = Record<string, number>;
 export type InventoryFilter = 'all' | 'low' | 'out';
