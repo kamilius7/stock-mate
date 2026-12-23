@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { KeyboardAvoidingView, Platform, ScrollView, View } from 'react-native';
 import { Text } from 'react-native-paper';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -6,6 +6,7 @@ import type { Shop } from '../types/models';
 import type { StartMode } from '../services/storage';
 import { useColors } from '../theme/ThemeProvider';
 import { validateCredentials } from '../services/users';
+import { generateRecoveryCode } from '../services/auth';
 import { BrandMark, ErrorMessage, Field, Icon, IconBadge, Info, StockMateButton, type IconName } from '../components/stockmate/ui';
 import { useMarket } from '../components/stockmate/bento';
 import { Reveal, Tap } from '../components/stockmate/motion';
@@ -26,7 +27,7 @@ function Progress({ step }: { step: Step }) {
 }
 
 /** First-launch setup. Shown only when no shop exists on this device; returning users never see it. */
-export function Onboarding({ onComplete }: { onComplete: (shop: Shop, mode: StartMode, credentials?: { username: string; password: string }) => Promise<void> }) {
+export function Onboarding({ onComplete }: { onComplete: (shop: Shop, mode: StartMode, credentials?: { username: string; password: string; recoveryCode?: string }) => Promise<void> }) {
   const colors = useColors();
   const market = useMarket();
   const insets = useSafeAreaInsets();
@@ -38,6 +39,7 @@ export function Onboarding({ onComplete }: { onComplete: (shop: Shop, mode: Star
   const [agreed, setAgreed] = useState(false);
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
+  const [recoveryCode, setRecoveryCode] = useState('');
   const [nameError, setNameError] = useState('');
   const [secError, setSecError] = useState('');
   const [error, setError] = useState('');
@@ -47,6 +49,11 @@ export function Onboarding({ onComplete }: { onComplete: (shop: Shop, mode: Star
     if (!name.trim()) { setNameError('Enter a shop name.'); return; }
     setNameError(''); setStep('security');
   }
+  // The recovery code exists the moment the security step opens, ready to be
+  // written down; it is stored (hashed) only if the owner creates a login.
+  useEffect(() => {
+    if (step === 'security' && !recoveryCode) generateRecoveryCode().then(setRecoveryCode).catch(() => undefined);
+  }, [step, recoveryCode]);
   // Optional login lock: both fields blank = skip; one filled = complete both.
   function continueFromSecurity() {
     if (!username.trim() && !password) { setSecError(''); setStep('start'); return; }
@@ -58,7 +65,7 @@ export function Onboarding({ onComplete }: { onComplete: (shop: Shop, mode: Star
     if (busy) return;
     setBusy(true); setError('');
     try {
-      await onComplete({ name: name.trim(), contact: contact.trim(), address: address.trim(), currency: 'XAF' }, mode, username.trim() ? { username, password } : undefined);
+      await onComplete({ name: name.trim(), contact: contact.trim(), address: address.trim(), currency: 'XAF' }, mode, username.trim() ? { username, password, recoveryCode: recoveryCode || undefined } : undefined);
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Unable to create your shop. Please try again.');
       setBusy(false);
@@ -119,7 +126,12 @@ export function Onboarding({ onComplete }: { onComplete: (shop: Shop, mode: Star
             <Field label="Username" value={username} onChangeText={v => { setUsername(v); setSecError(''); }} placeholder="e.g. Mama" />
             <Field label="Password" secret value={password} onChangeText={v => { setPassword(v); setSecError(''); }} placeholder="At least 4 characters" />
             <ErrorMessage message={secError} />
-            <Info>No password recovery — a forgotten password means resetting the shop. Add more logins later under More → Users &amp; login.</Info>
+            {!!(username.trim() && password && recoveryCode) && <View style={{ backgroundColor: colors.soft, borderRadius: 18, padding: 16, gap: 6, borderWidth: 1, borderColor: colors.border }}>
+              <Text style={market.heading}>Recovery code</Text>
+              <Text selectable accessibilityLabel={`Recovery code ${recoveryCode}`} style={[market.title, { fontSize: 24, letterSpacing: 2 }]}>{recoveryCode}</Text>
+              <Text style={market.small}>Write it down and keep it safe. It resets a forgotten password without losing the shop — and it is only shown here.</Text>
+            </View>}
+            <Info>Add more logins later under More → Users &amp; login.</Info>
           </Reveal>
         </>}
 

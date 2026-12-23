@@ -25,7 +25,7 @@ function validateSnapshot(value: unknown): asserts value is Database {
   if ((db.version !== 1 && db.version !== 2) || typeof db.demo !== 'boolean' || !db.shop || typeof db.shop.name !== 'string' || !db.shop.name.trim() || db.shop.currency !== 'XAF' || typeof db.shop.contact !== 'string' || typeof db.shop.address !== 'string' || !Array.isArray(db.products) || !Array.isArray(db.sales) || !Array.isArray(db.movements) || !whole(db.nextReceipt) || (db.version === 2 && !Array.isArray(db.users))) throw new Error('Saved shop data is invalid. It has not been overwritten.');
   const usernames = new Set<string>();
   for (const u of db.users ?? []) {
-    if (!u || typeof u.id !== 'string' || typeof u.username !== 'string' || !u.username.trim() || usernames.has(u.username.trim().toLowerCase()) || typeof u.salt !== 'string' || !u.salt || typeof u.passHash !== 'string' || !u.passHash || !Number.isFinite(Date.parse(u.createdAt))) throw new Error('Saved login data is invalid. It has not been overwritten.');
+    if (!u || typeof u.id !== 'string' || typeof u.username !== 'string' || !u.username.trim() || usernames.has(u.username.trim().toLowerCase()) || typeof u.salt !== 'string' || !u.salt || typeof u.passHash !== 'string' || !u.passHash || !Number.isFinite(Date.parse(u.createdAt)) || (u.recoverySalt !== undefined && typeof u.recoverySalt !== 'string') || (u.recoveryHash !== undefined && typeof u.recoveryHash !== 'string')) throw new Error('Saved login data is invalid. It has not been overwritten.');
     usernames.add(u.username.trim().toLowerCase());
   }
   const ids = new Set<string>(); const names = new Set<string>();

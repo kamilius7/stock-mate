@@ -4,7 +4,7 @@ import { View } from 'react-native';
 import type { Cart, Database, InventoryFilter, PaymentMethod, Shop, ShopUser } from '../types/models';
 import { repository, type StartMode } from '../services/storage';
 import { syncLowStockAlert } from '../services/alerts';
-import { addUser } from '../services/users';
+import { addUser, changePassword } from '../services/users';
 import { makeUser } from '../services/auth';
 import { useColors } from '../theme/ThemeProvider';
 import { Onboarding } from '../screens/Onboarding';
@@ -36,16 +36,21 @@ export function ShopProvider({ children }: { children: React.ReactNode }) {
     syncLowStockAlert(committed.db).catch(() => undefined);
     return committed.result;
   }
-  async function completeSetup(shop: Shop, mode: StartMode, credentials?: { username: string; password: string }) {
+  async function completeSetup(shop: Shop, mode: StartMode, credentials?: { username: string; password: string; recoveryCode?: string }) {
     let created = await repository.createShop(shop, mode);
     if (credentials) {
       // First-launch login: the owner finishes setup already unlocked.
-      const account = await makeUser(credentials.username, credentials.password);
+      const account = await makeUser(credentials.username, credentials.password, credentials.recoveryCode);
       const committed = await repository.transact(db => ({ db: addUser(db, account), result: account }));
       created = committed.db;
       setUser(committed.result);
     }
     setDb(created);
+  }
+  // Recovery-code password reset from the login gate (pre-session, so no context transact).
+  async function resetPassword(userId: string, salt: string, passHash: string) {
+    const committed = await repository.transact(db => ({ db: changePassword(db, userId, salt, passHash), result: null }));
+    setDb(committed.db);
   }
   async function resetShop() {
     await repository.reset();
@@ -73,7 +78,7 @@ export function ShopProvider({ children }: { children: React.ReactNode }) {
   </View>;
   if (db === null) return <Onboarding onComplete={completeSetup} />;
   // Shops with logins stay locked until a user unlocks them this session.
-  if (db.users.length > 0 && !user) return <Login db={db} onUnlock={setUser} onReset={resetShop} />;
+  if (db.users.length > 0 && !user) return <Login db={db} onUnlock={setUser} onReset={resetShop} onPasswordReset={resetPassword} />;
   return <Context.Provider value={{ db, user, lockShop: () => setUser(null), cart, setCart, payment, setPayment, search, setSearch, filter, setFilter, notice, notify, scannedCode, setScannedCode, transact, resetShop, restoreShop, refresh }}>{children}</Context.Provider>;
 }
 export function useShop() { const value = useContext(Context); if (!value) throw new Error('StockMate provider is missing.'); return value; }

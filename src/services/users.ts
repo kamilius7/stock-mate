@@ -29,7 +29,17 @@ export function removeUser(db: Database, id: string): Database {
   return { ...db, users: db.users.filter(u => u.id !== id) };
 }
 
-/** Change a user's password hash (pure transform — run inside transact). */
+/** Change a user's password hash (pure transform — run inside transact). Also used for recovery-code resets. */
 export function changePassword(db: Database, id: string, salt: string, passHash: string): Database {
   return { ...db, users: db.users.map(u => u.id === id ? { ...u, salt, passHash } : u) };
+}
+
+/** Normalize a typed recovery code: case- and spacing-insensitive ("ab cd-12" ≡ "ABCD-12…"). */
+export function normalizeRecoveryCode(code: string): string {
+  return code.trim().toUpperCase().replace(/[\s-]+/g, '');
+}
+
+/** Set or replace a user's recovery code hash (pure transform — run inside transact). */
+export function setRecovery(db: Database, id: string, recoverySalt: string, recoveryHash: string): Database {
+  return { ...db, users: db.users.map(u => u.id === id ? { ...u, recoverySalt, recoveryHash } : u) };
 }

@@ -4,7 +4,7 @@ import { saveProduct, changeStock, deleteProduct } from '../services/inventory';
 import { cartLines, filterSales, integer, largeChange, money, stockStatus, summary } from '../services/calculations';
 import { recordSale } from '../services/sales';
 import { createEmpty, createRepository, type LocalStorageAdapter } from '../services/repository';
-import { addUser, changePassword, removeUser, validateCredentials } from '../services/users';
+import { addUser, changePassword, normalizeRecoveryCode, removeUser, setRecovery, validateCredentials } from '../services/users';
 import type { Shop } from '../types/models';
 
 function memoryStorage(initial: string | null = null) {
@@ -132,6 +132,15 @@ async function check() {
   const twoUsers = addUser(withUser, { ...mama, id: 'u2', username: 'Carrefour' });
   assert.equal(removeUser(twoUsers, 'u1').users.length, 1);
   assert.equal(changePassword(twoUsers, 'u2', 's2', 'h2').users.find(u => u.id === 'u2')?.passHash, 'h2');
+  // Recovery codes: stored as salt+hash, replaceable, normalized for typing.
+  const recovered = setRecovery(twoUsers, 'u1', 'rs1', 'rh1');
+  assert.equal(recovered.users.find(u => u.id === 'u1')?.recoveryHash, 'rh1');
+  assert.equal(setRecovery(recovered, 'u1', 'rs2', 'rh2').users.find(u => u.id === 'u1')?.recoveryHash, 'rh2');
+  assert.equal(normalizeRecoveryCode(' k7m2-q9xd '), 'K7M2Q9XD');
+  // A recovery-code password reset keeps the recovery code valid.
+  const afterReset = changePassword(recovered, 'u1', 'ns', 'nh');
+  assert.equal(afterReset.users.find(u => u.id === 'u1')?.recoveryHash, 'rh1');
+  assert.equal(afterReset.users.find(u => u.id === 'u1')?.passHash, 'nh');
   assert.ok(validateCredentials('A', 'password') && validateCredentials('Mama', '123') && !validateCredentials('Mama', 'password'));
   const committed = await repo.transact(current => ({ db: addUser(current, mama), result: null }));
   assert.equal(committed.db.users.length, 1);
@@ -141,6 +150,6 @@ async function check() {
   const extra = saveProduct(committed.db, { name: 'Test delete', category: 'Misc', price: 100, quantity: 3, threshold: 1, cost: null, sku: '', imageUri: undefined });
   assert.equal(deleteProduct(extra.db, extra.id).products.some(p => p.id === extra.id), false);
   assert.equal(deleteProduct(extra.db, extra.id).movements.some(m => m.productId === extra.id), false);
-  console.log('PASS: add → receive → damage → return → correct → sell → receipt; duplicate/invalid inputs; stock limits; integer totals; cost snapshots; filters; movement consistency; first-launch onboarding (empty/demo); reset; serialized persistence; failed-write safety; reload; corrupt-data protection; backup restore; v1→v2 migration; login rules; product delete protection.');
+  console.log('PASS: add → receive → damage → return → correct → sell → receipt; duplicate/invalid inputs; stock limits; integer totals; cost snapshots; filters; movement consistency; first-launch onboarding (empty/demo); reset; serialized persistence; failed-write safety; reload; corrupt-data protection; backup restore; v1→v2 migration; login rules; recovery codes; product delete protection.');
 }
 check().catch(error => { console.error(error); process.exitCode = 1; });
