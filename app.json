@@ -19,7 +19,7 @@
       }
     },
     "android": {
-      "package": "com.stockmate.app",
+      "package": "groupthree.stockmate",
       "versionCode": 1,
       "edgeToEdgeEnabled": true,
       "permissions": [

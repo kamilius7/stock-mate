@@ -9,7 +9,7 @@ Everything below assumes the code in this repository. The app is production-read
 1. Create an [Expo account](https://expo.dev) and a [Google Play Console account](https://play.google.com/console) ($25 one-time).
 2. Install the CLI and log in: `npm i -g eas-cli && eas login`.
 3. Link this project: `eas init` — it writes `extra.eas.projectId` into `app.json` (the only missing piece of config).
-4. In Play Console: **Create app** → name `StockMate`, default language, app (not game), free. Google creates the `com.stockmate.app` listing shell (the package name in `app.json` already matches).
+4. In Play Console: **Create app** → name `StockMate`, default language, app (not game), free. Google creates the `groupthree.stockmate` listing shell (the package name in `app.json` already matches).
 
 ## 2. Signing (recommended: EAS-managed)
 
