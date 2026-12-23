@@ -5,6 +5,7 @@ import { useShop } from '../state/ShopProvider';
 import { EmptyState, ErrorMessage, IconBadge, Screen, StockMateButton } from '../components/stockmate/ui';
 import { Chip, Tile, useMarket } from '../components/stockmate/bento';
 import { filterSales, money, needsRestocking, summary } from '../services/calculations';
+import { downloadReport } from '../services/reportFile';
 import { useColors } from '../theme/ThemeProvider';
 
 const periods = [
@@ -16,11 +17,12 @@ const periods = [
 
 /** Sales, stock and performance summaries over a chosen period. Read-only; computed from the local snapshot. */
 export default function Reports() {
-  const { db } = useShop();
+  const { db, notify } = useShop();
   const colors = useColors();
   const market = useMarket();
   const [period, setPeriod] = useState('week');
   const [error, setError] = useState('');
+  const [downloading, setDownloading] = useState<'' | 'csv' | 'xlsx'>('');
   const periodLabel = periods.find(p => p.value === period)?.label ?? period;
   const sales = useMemo(() => filterSales(db.sales, period), [db.sales, period]);
   const totals = useMemo(() => summary(sales), [sales]);
@@ -41,6 +43,12 @@ export default function Reports() {
   const out = db.products.filter(p => p.quantity === 0).length;
   const averageSale = totals.count ? Math.round(totals.revenue / totals.count) : 0;
 
+  async function download(format: 'csv' | 'xlsx') {
+    setDownloading(format); setError('');
+    try { notify(await downloadReport(db, sales, periodLabel, format)); }
+    catch (e) { setError(e instanceof Error ? e.message : 'Could not create the report file.'); }
+    finally { setDownloading(''); }
+  }
   async function shareReport() {
     const lines = [
       `StockMate report — ${db.shop.name}`, periodLabel, '',
@@ -101,6 +109,14 @@ export default function Reports() {
 
     {db.products.length === 0 && <EmptyState kind="inventory" title="Nothing to report yet" message="Add products and record sales to see reports." />}
     <ErrorMessage message={error} />
+    <View style={{ gap: 10 }}>
+      <Text style={market.small}>Download · {periodLabel}</Text>
+      <View style={{ flexDirection: 'row', gap: 10 }}>
+        <View style={{ flex: 1 }}><StockMateButton mode="outlined" icon="file-text" loading={downloading === 'csv'} disabled={downloading === 'xlsx'} onPress={() => void download('csv')}>CSV</StockMateButton></View>
+        <View style={{ flex: 1 }}><StockMateButton mode="outlined" icon="download" loading={downloading === 'xlsx'} disabled={downloading === 'csv'} onPress={() => void download('xlsx')}>Excel</StockMateButton></View>
+      </View>
+      <Text style={[market.small, { color: colors.muted }]}>CSV: every sold line in the period. Excel: Summary, Sales and Stock sheets.</Text>
+    </View>
     {Platform.OS !== 'web' && <StockMateButton mode="outlined" icon="share-2" onPress={() => void shareReport()}>Share this report</StockMateButton>}
   </Screen>;
 }

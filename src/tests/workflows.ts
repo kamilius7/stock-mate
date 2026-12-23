@@ -5,6 +5,8 @@ import { cartLines, filterSales, integer, largeChange, money, stockStatus, summa
 import { recordSale } from '../services/sales';
 import { createEmpty, createRepository, type LocalStorageAdapter } from '../services/repository';
 import { addUser, changePassword, normalizeRecoveryCode, removeUser, setRecovery, validateCredentials } from '../services/users';
+import { buildWorkbook, salesRows, stockRows, toCsv } from '../services/reportData';
+import * as XLSX from 'xlsx';
 import type { Shop } from '../types/models';
 
 function memoryStorage(initial: string | null = null) {
@@ -150,6 +152,15 @@ async function check() {
   const extra = saveProduct(committed.db, { name: 'Test delete', category: 'Misc', price: 100, quantity: 3, threshold: 1, cost: null, sku: '', imageUri: undefined });
   assert.equal(deleteProduct(extra.db, extra.id).products.some(p => p.id === extra.id), false);
   assert.equal(deleteProduct(extra.db, extra.id).movements.some(m => m.productId === extra.id), false);
-  console.log('PASS: add → receive → damage → return → correct → sell → receipt; duplicate/invalid inputs; stock limits; integer totals; cost snapshots; filters; movement consistency; first-launch onboarding (empty/demo); reset; serialized persistence; failed-write safety; reload; corrupt-data protection; backup restore; v1→v2 migration; login rules; recovery codes; product delete protection.');
+
+  // Report files: CSV escaping is safe, the workbook round-trips with all three sheets.
+  const csv = toCsv([['Product', 'Note'], ['Rice, 1kg', 'said "fresh"'], [5, 'line\nbreak']]);
+  assert.equal(csv, '﻿Product,Note\r\n"Rice, 1kg","said ""fresh"""\r\n5,"line\nbreak"');
+  assert.equal(salesRows(committed.db.sales)[0]?.join(','), 'Receipt,Date,Product,Quantity,Unit price (XAF),Unit cost (XAF),Line total (XAF),Sale total (XAF),Payment method');
+  assert.equal(stockRows(committed.db).length, committed.db.products.length + 1);
+  const workbook = buildWorkbook(committed.db, committed.db.sales, 'All time');
+  const parsed = XLSX.read(workbook, { type: 'array' });
+  assert.deepEqual(parsed.SheetNames, ['Summary', 'Sales', 'Stock']);
+  console.log('PASS: add → receive → damage → return → correct → sell → receipt; duplicate/invalid inputs; stock limits; integer totals; cost snapshots; filters; movement consistency; first-launch onboarding (empty/demo); reset; serialized persistence; failed-write safety; reload; corrupt-data protection; backup restore; v1→v2 migration; login rules; recovery codes; product delete protection; CSV/Excel report files.');
 }
 check().catch(error => { console.error(error); process.exitCode = 1; });
