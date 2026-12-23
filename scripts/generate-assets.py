@@ -25,8 +25,8 @@ CORAL = (255, 118, 95, 255)     # accent #FF765F
 DARK = (16, 17, 19, 255)        # brand ink #101113
 
 
-def draw_glyph(draw: ImageDraw.ImageDraw, cx: float, cy: float, w: float, sw: int) -> None:
-    """Draw the 32x32 BrandMark glyph (basket + roof + shelf marks + coral check).
+def draw_glyph(draw: ImageDraw.ImageDraw, cx: float, cy: float, w: float, sw: int, check=CORAL) -> None:
+    """Draw the 32x32 BrandMark glyph (basket + roof + shelf marks + check).
 
     (cx, cy) is the centre of the glyph box; w is the box width in pixels.
     """
@@ -41,7 +41,7 @@ def draw_glyph(draw: ImageDraw.ImageDraw, cx: float, cy: float, w: float, sw: in
     for x in (10, 16, 22):
         draw.line([p(x, 12), p(x, 16)], fill=INK, width=sw)
     # Check: M12 22 l3 3 6 -6
-    draw.line([p(12, 22), p(15, 25), p(21, 19)], fill=CORAL, width=sw, joint="curve")
+    draw.line([p(12, 22), p(15, 25), p(21, 19)], fill=check, width=sw, joint="curve")
 
 
 def new_canvas(size: int, color=(0, 0, 0, 0)):
@@ -92,9 +92,24 @@ def feature_graphic() -> None:
     print("wrote", os.path.relpath(out, ROOT))
 
 
+def splash_tile(size: int = 512) -> Image.Image:
+    """Splash icon matching the animated SplashScreen's first frame: the dark
+    rounded tile (96px, radius 28) with the all-white 58px brand glyph inside,
+    on transparency. Shown on the coral (#FF765F) splash background.
+    """
+    img, d = new_canvas(size)
+    tile = size * S * 0.62
+    half = tile / 2
+    cx = cy = size * S / 2
+    d.rounded_rectangle([cx - half, cy - half, cx + half, cy + half], radius=tile * 28 / 96, fill=DARK)
+    glyph_w = tile * 58 / 96
+    draw_glyph(d, cx, cy, glyph_w, int(glyph_w * 2 / 32), check=INK)
+    return img
+
+
 if __name__ == "__main__":
     save(app_icon(), os.path.join(ROOT, "assets/icon.png"), 1024)
     save(foreground_glyph(), os.path.join(ROOT, "assets/adaptive-icon.png"), 1024)
-    save(foreground_glyph(512), os.path.join(ROOT, "assets/splash-icon.png"), 512)
+    save(splash_tile(), os.path.join(ROOT, "assets/splash-icon.png"), 512)
     save(app_icon(), os.path.join(ROOT, "store-assets/play-icon-512.png"), 512)
     feature_graphic()

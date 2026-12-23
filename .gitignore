@@ -39,3 +39,7 @@ play-store-service-account.json
 *.jks
 *.pem
 *.p12
+
+# Python cache
+__pycache__/
+*.pyc
