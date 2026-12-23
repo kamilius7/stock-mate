@@ -108,6 +108,13 @@ async function check() {
   memory.saved = '{bad json';
   await assert.rejects(createRepository(adapter).load());
   assert.equal(memory.saved, '{bad json');
-  console.log('PASS: add → receive → damage → return → correct → sell → receipt; duplicate/invalid inputs; stock limits; integer totals; cost snapshots; filters; movement consistency; first-launch onboarding (empty/demo); reset; serialized persistence; failed-write safety; reload; corrupt-data protection.');
+
+  // Backup restore: a valid backup replaces the shop; an invalid file is refused and changes nothing.
+  const backup = JSON.parse(original);
+  await repo.restore(backup);
+  assert.equal((await createRepository(adapter).load())?.products.find(p => p.id === id)?.quantity, 7);
+  await assert.rejects(repo.restore({ version: 99, junk: true }), /not a valid StockMate backup/);
+  assert.equal((await createRepository(adapter).load())?.products.find(p => p.id === id)?.quantity, 7);
+  console.log('PASS: add → receive → damage → return → correct → sell → receipt; duplicate/invalid inputs; stock limits; integer totals; cost snapshots; filters; movement consistency; first-launch onboarding (empty/demo); reset; serialized persistence; failed-write safety; reload; corrupt-data protection; backup restore.');
 }
 check().catch(error => { console.error(error); process.exitCode = 1; });

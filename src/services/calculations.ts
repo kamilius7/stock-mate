@@ -32,6 +32,7 @@ export function filterSales(sales: Sale[], period: string, now = new Date()) {
   const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
   const start = new Date(today);
   if (period === 'week') start.setDate(start.getDate() - 6);
+  if (period === 'month') start.setDate(start.getDate() - 29);
   return sales.filter(s => period === 'all' || (new Date(s.timestamp) >= start && new Date(s.timestamp) <= now));
 }
 export const dateTime = (date: string) => new Date(date).toLocaleString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });

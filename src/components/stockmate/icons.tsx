@@ -44,10 +44,19 @@ import History from 'lucide-react-native/icons/history';
 import Layers from 'lucide-react-native/icons/layers';
 import Settings2 from 'lucide-react-native/icons/settings-2';
 import PhoneCall from 'lucide-react-native/icons/phone-call';
+import Printer from 'lucide-react-native/icons/printer';
+import ScanBarcode from 'lucide-react-native/icons/scan-barcode';
+import Camera from 'lucide-react-native/icons/camera';
+import Bell from 'lucide-react-native/icons/bell';
+import UserRound from 'lucide-react-native/icons/user-round';
+import LogOut from 'lucide-react-native/icons/log-out';
+import KeyRound from 'lucide-react-native/icons/key-round';
+import Users from 'lucide-react-native/icons/users';
+import ChartColumn from 'lucide-react-native/icons/chart-column';
 import { useColors } from '../../theme/ThemeProvider';
 
 const icons = {
-  'house': House, 'package': Package, 'receipt': Receipt, 'layout-grid': LayoutGrid, 'shopping-bag': ShoppingBag, 'plus': Plus, 'minus': Minus, 'search': Search, 'x': X, 'chevron-right': ChevronRight, 'chevron-left': ChevronLeft, 'chevron-down': ChevronDown, 'arrow-left': ArrowLeft, 'arrow-right': ArrowRight, 'check': Check, 'circle-check': CircleCheck, 'circle-x': CircleX, 'circle-alert': CircleAlert, 'triangle-alert': TriangleAlert, 'info': Info, 'trending-up': TrendingUp, 'chart-pie': ChartPie, 'file-text': FileText, 'download': Download, 'share-2': Share2, 'pencil': Pencil, 'sliders-horizontal': SlidersHorizontal, 'smartphone': Smartphone, 'store': Store, 'sun': Sun, 'moon': Moon, 'monitor': Monitor, 'droplet': Droplet, 'coffee': Coffee, 'box': Box, 'wallet': Wallet, 'sparkles': Sparkles, 'package-open': PackageOpen, 'receipt-text': ReceiptText, 'banknote': Banknote, 'history': History, 'layers': Layers, 'settings-2': Settings2, 'phone-call': PhoneCall
+  'house': House, 'package': Package, 'receipt': Receipt, 'layout-grid': LayoutGrid, 'shopping-bag': ShoppingBag, 'plus': Plus, 'minus': Minus, 'search': Search, 'x': X, 'chevron-right': ChevronRight, 'chevron-left': ChevronLeft, 'chevron-down': ChevronDown, 'arrow-left': ArrowLeft, 'arrow-right': ArrowRight, 'check': Check, 'circle-check': CircleCheck, 'circle-x': CircleX, 'circle-alert': CircleAlert, 'triangle-alert': TriangleAlert, 'info': Info, 'trending-up': TrendingUp, 'chart-pie': ChartPie, 'file-text': FileText, 'download': Download, 'share-2': Share2, 'pencil': Pencil, 'sliders-horizontal': SlidersHorizontal, 'smartphone': Smartphone, 'store': Store, 'sun': Sun, 'moon': Moon, 'monitor': Monitor, 'droplet': Droplet, 'coffee': Coffee, 'box': Box, 'wallet': Wallet, 'sparkles': Sparkles, 'package-open': PackageOpen, 'receipt-text': ReceiptText, 'banknote': Banknote, 'history': History, 'layers': Layers, 'settings-2': Settings2, 'phone-call': PhoneCall, 'printer': Printer, 'scan-barcode': ScanBarcode, 'camera': Camera, 'bell': Bell, 'user-round': UserRound, 'log-out': LogOut, 'key-round': KeyRound, 'users': Users, 'chart-column': ChartColumn
 } satisfies Record<string, LucideIcon>;
 export type IconName = keyof typeof icons;
 // Paper components request MaterialCommunityIcons names; map the few we use onto Lucide.

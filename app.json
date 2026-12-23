@@ -13,18 +13,21 @@
       "bundleIdentifier": "com.stockmate.app",
       "buildNumber": "1",
       "infoPlist": {
-        "ITSAppUsesNonExemptEncryption": false
+        "ITSAppUsesNonExemptEncryption": false,
+        "NSCameraUsageDescription": "StockMate uses the camera to scan product barcodes and take product photos. Photos stay on this device.",
+        "NSPhotoLibraryUsageDescription": "StockMate lets you attach a photo from your library to a product. Photos stay on this device."
       }
     },
     "android": {
       "package": "com.stockmate.app",
       "versionCode": 1,
       "edgeToEdgeEnabled": true,
-      "permissions": [],
+      "permissions": [
+        "android.permission.CAMERA",
+        "android.permission.POST_NOTIFICATIONS"
+      ],
       "blockedPermissions": [
         "android.permission.INTERNET",
-        "android.permission.READ_EXTERNAL_STORAGE",
-        "android.permission.WRITE_EXTERNAL_STORAGE",
         "android.permission.SYSTEM_ALERT_WINDOW"
       ],
       "adaptiveIcon": {
@@ -61,6 +64,19 @@
             "enableShrinkResourcesInReleaseBuilds": true,
             "usesCleartextTraffic": false
           }
+        }
+      ],
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "StockMate uses the camera to scan product barcodes and take product photos. Photos stay on this device.",
+          "recordAudioAndroid": false
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "StockMate lets you attach a photo from your library to a product. Photos stay on this device."
         }
       ]
     ]

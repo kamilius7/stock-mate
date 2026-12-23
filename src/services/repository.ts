@@ -75,6 +75,17 @@ export function createRepository(storage: LocalStorageAdapter) {
       await storage.removeItem(key);
       snapshot = null;
     },
+    /**
+     * Replace the whole shop with a backup snapshot (manual sync/restore).
+     * The backup is fully validated first; an invalid file changes nothing.
+     */
+    async restore(raw: unknown): Promise<Database> {
+      try { validateSnapshot(raw); } catch { throw new Error('This file is not a valid StockMate backup. Your current shop was not changed.'); }
+      const backup = raw;
+      await storage.setItem(key, JSON.stringify(backup));
+      snapshot = backup;
+      return backup;
+    },
     transact<T>(change: (db: Database) => { db: Database; result: T }): Promise<{ db: Database; result: T }> {
       const operation = queue.then(async () => {
         if (!snapshot) throw new Error('Shop data is not loaded.');
