@@ -38,7 +38,7 @@ eas submit --platform android --profile production  # → uploads to the INTERNA
 | Phone screenshots | 2–8 required. Take on a device/emulator: Home, Stock list, New sale review, Receipt. 1080×2400 or 1080×1920 PNG. |
 | Category | Business (or Shopping). Tags: inventory, point of sale, receipts. |
 | Privacy policy URL | Host `PRIVACY.md` (GitHub Pages on this repo works: Settings → Pages). Required even though no data is collected. |
-| Data safety form | "No data collected", "No data shared", "Data is not encrypted in transit — the app does not transmit data", no ads, no analytics. Matches `SECURITY.md` §6. |
+| Data safety form | "No data collected", "No data shared", "Data is not encrypted in transit — the app does not transmit data", no ads, no analytics. Matches `SECURITY.md` §6. First launch includes a required privacy acknowledgment (data stays on device, no cloud backup) — screenshot it for your records if reviewers ask about consent. |
 | Ads declaration | No ads. |
 | App access | "All functionality is available without special access" (no logins). |
 | Permissions | Only `VIBRATE` (auto-granted haptics) — verified in the merged manifest. `INTERNET`, external storage and overlay permissions are stripped; users never see a permission prompt. |

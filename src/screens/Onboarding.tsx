@@ -34,6 +34,7 @@ export function Onboarding({ onComplete }: { onComplete: (shop: Shop, mode: Star
   const [contact, setContact] = useState('');
   const [address, setAddress] = useState('');
   const [mode, setMode] = useState<StartMode>('empty');
+  const [agreed, setAgreed] = useState(false);
   const [nameError, setNameError] = useState('');
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
@@ -61,7 +62,7 @@ export function Onboarding({ onComplete }: { onComplete: (shop: Shop, mode: Star
     ? <StockMateButton icon="arrow-right" onPress={() => setStep('shop')}>Set up your shop</StockMateButton>
     : step === 'shop'
       ? <><StockMateButton onPress={continueFromShop}>Continue</StockMateButton><StockMateButton mode="text" onPress={() => setStep('welcome')}>Back</StockMateButton></>
-      : <><ErrorMessage message={error} /><StockMateButton onPress={() => void finish()} loading={busy}>Open my shop</StockMateButton><StockMateButton mode="text" disabled={busy} onPress={() => setStep('shop')}>Back</StockMateButton></>;
+      : <><ErrorMessage message={error} /><StockMateButton disabled={!agreed} onPress={() => void finish()} loading={busy}>Open my shop</StockMateButton><StockMateButton mode="text" disabled={busy} onPress={() => setStep('shop')}>Back</StockMateButton></>;
 
   return <SafeAreaView edges={['top', 'left', 'right']} style={{ flex: 1, backgroundColor: colors.background }}>
     <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
@@ -114,6 +115,17 @@ export function Onboarding({ onComplete }: { onComplete: (shop: Shop, mode: Star
                 <Text style={market.small}>{option.message}</Text>
               </Tap>;
             })}
+            {/* Required privacy acknowledgment before the shop is created. */}
+            <Tap accessibilityRole="checkbox" accessibilityState={{ checked: agreed }} accessibilityLabel="I understand that my data stays on this device and there is no cloud backup" onPress={() => setAgreed(a => !a)} scaleTo={0.98}
+              style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 12, marginTop: 4, padding: 16, borderRadius: 18, borderWidth: 1, borderColor: agreed ? colors.text : colors.border, backgroundColor: colors.surface }}>
+              <View accessible={false} style={{ width: 24, height: 24, borderRadius: 7, borderWidth: 2, borderColor: agreed ? colors.text : colors.muted, backgroundColor: agreed ? colors.text : 'transparent', alignItems: 'center', justifyContent: 'center', marginTop: 1 }}>
+                {agreed && <Icon name="check" size={15} color={colors.background} />}
+              </View>
+              <View style={{ flex: 1, minWidth: 0, gap: 4 }}>
+                <Text style={market.heading}>My data stays on this device</Text>
+                <Text style={market.small}>StockMate works fully offline: no internet, no cloud backup, nothing leaves your phone. Deleting the app erases your shop.</Text>
+              </View>
+            </Tap>
           </Reveal>
         </>}
       </ScrollView>

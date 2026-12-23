@@ -8,6 +8,8 @@ StockMate ("the app") is an offline stock and sales recorder. This policy explai
 
 **StockMate collects nothing.** No accounts, no analytics, no ads, no tracking, no servers. Everything you enter stays on your device.
 
+On first launch, before any shop is created, the app asks you to acknowledge this: your data stays on your device, the app never uses the internet, and there is no cloud backup. You cannot use the app without confirming it.
+
 ## What the app stores
 
 - Your shop name, optional contact details and address (shown on receipts you create).

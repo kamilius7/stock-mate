@@ -16,7 +16,7 @@ The **typecheck**, **lint**, **test** and **doctor** package scripts provide the
 
 There is no sign-in and no server. **The shop created on the device is the account.**
 
-- **First-time users** (no snapshot in storage) see a one-time onboarding flow: welcome → shop details (name required; contact/address optional; currency fixed to XAF) → start mode: an **empty shop** or **labeled demo data** personalized with their shop name. Completing setup writes one complete snapshot and opens the app.
+- **First-time users** (no snapshot in storage) see a one-time onboarding flow: welcome → shop details (name required; contact/address optional; currency fixed to XAF) → start mode: an **empty shop** or **labeled demo data** personalized with their shop name. Before the shop is created, they must tick a privacy acknowledgment ("My data stays on this device — no internet, no cloud backup"); the action button stays disabled until they do. Completing setup writes one complete snapshot and opens the app.
 - **Returning users** go straight to their shop; onboarding never appears again.
 - **Reset**: More → Shop data → *Reset shop data* erases all local records (with a confirmation dialog) and returns to first-launch setup. There is no cloud copy, so reset is final.
 - Demo records stay labeled as demo across the tabs; a shop started empty shows no demo labeling.
