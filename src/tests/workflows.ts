@@ -3,7 +3,18 @@ import { createDemo } from '../services/demo';
 import { saveProduct, changeStock } from '../services/inventory';
 import { cartLines, filterSales, integer, largeChange, money, stockStatus, summary } from '../services/calculations';
 import { recordSale } from '../services/sales';
-import { createRepository, type LocalStorageAdapter } from '../services/repository';
+import { createEmpty, createRepository, type LocalStorageAdapter } from '../services/repository';
+import type { Shop } from '../types/models';
+
+function memoryStorage(initial: string | null = null) {
+  const memory = { saved: initial as string | null, fail: false };
+  const adapter: LocalStorageAdapter = {
+    getItem: async () => memory.saved,
+    setItem: async (_key: string, value: string) => { if (memory.fail) throw new Error('Disk full'); memory.saved = value; },
+    removeItem: async () => { memory.saved = null; },
+  };
+  return { memory, adapter };
+}
 
 async function check() {
   let db = createDemo();
@@ -60,20 +71,43 @@ async function check() {
   assert.equal(db.products.filter(p => `${p.name} ${p.sku}`.toLowerCase().includes('test-123')).length, 1);
   assert.deepEqual(filterSales([], 'all'), []);
   assert.equal(summary([]).profit, 0);
-  const original = JSON.stringify(db); let saved = original; let fail = false;
-  const storage: LocalStorageAdapter = { async getItem() { return saved; }, async setItem(_key, value) { if (fail) throw new Error('Disk full'); saved = value; } };
-  const repo = createRepository(storage); await repo.load();
-  fail = true;
+
+  // First launch: empty storage means "no shop yet" — onboarding, never silent demo data.
+  const { memory: freshState, adapter: freshAdapter } = memoryStorage();
+  const freshRepo = createRepository(freshAdapter);
+  assert.equal(await freshRepo.load(), null);
+  const shop: Shop = { name: 'Mama Carrefour', contact: '6 00 00 00 00', address: 'Commercial Avenue', currency: 'XAF' };
+  const createdEmpty = await freshRepo.createShop(shop, 'empty');
+  assert.deepEqual(createdEmpty, createEmpty(shop));
+  assert.equal(freshState.saved !== null, true);
+  assert.equal((await createRepository(freshAdapter).load())?.shop.name, 'Mama Carrefour');
+  const createdDemo = await freshRepo.createShop(shop, 'demo');
+  assert.equal(createdDemo.demo, true);
+  assert.equal(createdDemo.shop.name, 'Mama Carrefour');
+  assert.ok(createdDemo.products.length > 0 && createdDemo.sales.length > 0);
+  await freshRepo.reset();
+  assert.equal(await createRepository(freshAdapter).load(), null);
+  await assert.rejects(freshRepo.transact(current => ({ db: current, result: null })), /not loaded/);
+
+  // Existing user: a stored snapshot opens straight away; failed writes keep the old snapshot.
+  const original = JSON.stringify(db);
+  const { memory, adapter } = memoryStorage(original);
+  const repo = createRepository(adapter);
+  const loaded = await repo.load();
+  assert.equal(loaded?.products.find(p => p.id === id)?.quantity, 7);
+  memory.fail = true;
   await assert.rejects(repo.transact(current => ({ db: { ...current, shop: { ...current.shop, name: 'Failed write' } }, result: null })), /Disk full/);
-  assert.equal(saved, original);
-  fail = false;
+  assert.equal(memory.saved, original);
+  memory.fail = false;
   const commits = await Promise.all([repo.transact(current => ({ db: changeStock(current, id, 1, 'Delivery', '', 7), result: null })), repo.transact(current => ({ db: changeStock(current, id, 1, 'Delivery', '', 8), result: null }))]);
   assert.equal(commits[1].db.products.find(p => p.id === id)?.quantity, 9);
-  const reloaded = await createRepository(storage).load();
-  assert.equal(reloaded.products.find(p => p.id === id)?.quantity, 9);
-  saved = '{bad json';
-  await assert.rejects(createRepository(storage).load());
-  assert.equal(saved, '{bad json');
-  console.log('PASS: add → receive → damage → return → correct → sell → receipt; duplicate/invalid inputs; stock limits; integer totals; cost snapshots; filters; movement consistency; serialized persistence; failed-write safety; reload; corrupt-data protection.');
+  const reloaded = await createRepository(adapter).load();
+  assert.equal(reloaded?.products.find(p => p.id === id)?.quantity, 9);
+  await repo.reset();
+  assert.equal(await createRepository(adapter).load(), null);
+  memory.saved = '{bad json';
+  await assert.rejects(createRepository(adapter).load());
+  assert.equal(memory.saved, '{bad json');
+  console.log('PASS: add → receive → damage → return → correct → sell → receipt; duplicate/invalid inputs; stock limits; integer totals; cost snapshots; filters; movement consistency; first-launch onboarding (empty/demo); reset; serialized persistence; failed-write safety; reload; corrupt-data protection.');
 }
 check().catch(error => { console.error(error); process.exitCode = 1; });

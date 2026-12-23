@@ -17,7 +17,7 @@ export default function Sales() {
   const sales = filterSales(db.sales, period);
   const totals = summary(sales);
   function start() { setCart({}); setPayment('Cash'); router.push('/sales/new'); }
-  return <TabScreen title="Sales" eyebrow="Demo sales · Saved on device" right={<ThemeToggle />}>
+  return <TabScreen title="Sales" eyebrow={`${db.demo ? 'Demo sales · ' : ''}Saved on this device`} right={<ThemeToggle />}>
     <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>{[{ value: 'today', label: 'Today' }, { value: 'week', label: 'Last 7 days' }, { value: 'all', label: 'All time' }].map(option => <Chip key={option.value} radio label={option.label} active={period === option.value} onPress={() => setPeriod(option.value)} />)}</View>
     <Tile tone="hero" style={{ gap: 6, padding: 22 }}>
       <View pointerEvents="none" accessible={false} style={{ position: 'absolute', right: -44, top: -48, width: 160, height: 160, borderRadius: 100, borderWidth: 26, borderColor: colors.accent, opacity: 0.16 }} />

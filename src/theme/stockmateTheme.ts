@@ -49,7 +49,6 @@ export const categoryColors: Record<string, string> = {
   Pantry: categoryPalette.Food, Dairy: categoryPalette.Food, Bakery: categoryPalette.Food,
 };
 export const fontFamilies = { body: 'Inter', heading: 'SoraSemiBold', number: 'InterSemiBold' };
-export const soraFontSource = { uri: 'https://raw.githubusercontent.com/sora-xor/sora-font/master/fonts/ttf/Sora-SemiBold.ttf' };
 export const tokens = {
   spacing: { xs: 4, sm: 8, md: 16, lg: 24, xl: 32 },
   radius: { sm: 10, md: 16, lg: 24, xl: 28 },

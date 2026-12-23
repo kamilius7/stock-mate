@@ -32,3 +32,10 @@ dist-ssr
 
 # Expo device and development cache
 .expo/
+
+# Play Store / EAS signing secrets — never commit these
+play-store-service-account.json
+*.keystore
+*.jks
+*.pem
+*.p12

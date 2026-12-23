@@ -6,8 +6,9 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
 import { useFonts } from 'expo-font';
 import { Inter_400Regular, Inter_600SemiBold } from '@expo-google-fonts/inter';
+import { Sora_600SemiBold } from '@expo-google-fonts/sora';
 import { ShopProvider, useShop } from '../state/ShopProvider';
-import { createTheme, soraFontSource, tokens } from '../theme/stockmateTheme';
+import { createTheme, tokens } from '../theme/stockmateTheme';
 import { ThemeProvider, useAppTheme } from '../theme/ThemeProvider';
 import { SkeletonScreen } from '../components/stockmate/SkeletonScreen';
 import { PaperIcon } from '../components/stockmate/icons';
@@ -20,7 +21,8 @@ function Navigator() {
 }
 function Shell() {
   const [bodyReady, bodyError] = useFonts({ Inter: Inter_400Regular, InterSemiBold: Inter_600SemiBold });
-  const [headingsReady, headingsError] = useFonts({ SoraSemiBold: soraFontSource });
+  // Sora is bundled with the app (@expo-google-fonts/sora), so headings also render offline.
+  const [headingsReady, headingsError] = useFonts({ SoraSemiBold: Sora_600SemiBold });
   const { colors, scheme, reduceMotion } = useAppTheme();
   // Fall back to system fonts if a font cannot load (for example, offline) instead of staying on the skeleton.
   const loaded = bodyReady; const headingsLoaded = headingsReady;

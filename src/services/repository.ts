@@ -1,8 +1,16 @@
-import type { Database } from '../types/models';
+import type { Database, Shop } from '../types/models';
 import { createDemo } from './demo';
 
-export interface LocalStorageAdapter { getItem(key: string): Promise<string | null>; setItem(key: string, value: string): Promise<void> }
+export interface LocalStorageAdapter {
+  getItem(key: string): Promise<string | null>;
+  setItem(key: string, value: string): Promise<void>;
+  removeItem(key: string): Promise<void>;
+}
 const key = 'stockmate.database.v1';
+
+/** How a first-time user starts their shop: labeled demo records or a clean, empty shop. */
+export type StartMode = 'demo' | 'empty';
+
 function validateSnapshot(value: unknown): asserts value is Database {
   if (!value || typeof value !== 'object') throw new Error('Saved shop data is unreadable. It has not been overwritten.');
   const db = value as Database;
@@ -28,20 +36,44 @@ function validateSnapshot(value: unknown): asserts value is Database {
     if (!m || !ids.has(m.productId) || typeof m.id !== 'string' || !Number.isFinite(Date.parse(m.timestamp)) || !Number.isSafeInteger(m.delta) || !whole(m.resultingQuantity) || typeof m.reason !== 'string' || typeof m.note !== 'string') throw new Error('Saved stock history is invalid. It has not been overwritten.');
   }
 }
+
+/** A clean first-launch shop: no products, sales or movements; receipts start at SM-01001. */
+export function createEmpty(shop: Shop): Database {
+  return { version: 1, demo: false, shop, products: [], sales: [], movements: [], nextReceipt: 1001 };
+}
+
+/** The labeled demo shop, personalized with the owner's shop details for receipts. */
+export function createDemoShop(shop: Shop): Database {
+  const demo = createDemo();
+  return { ...demo, shop };
+}
+
 export function createRepository(storage: LocalStorageAdapter) {
   let snapshot: Database | null = null;
   let queue: Promise<unknown> = Promise.resolve();
   return {
-    async load(): Promise<Database> {
+    /**
+     * Returns the saved shop, or `null` when the app has never been set up on this device
+     * (first launch). Corrupt or unreadable data throws and is never silently overwritten.
+     */
+    async load(): Promise<Database | null> {
       const raw = await storage.getItem(key);
-      if (raw === null) {
-        const demo = createDemo();
-        await storage.setItem(key, JSON.stringify(demo));
-        snapshot = demo;
-      } else {
-        const parsed: unknown = JSON.parse(raw); validateSnapshot(parsed); snapshot = parsed;
-      }
+      if (raw === null) { snapshot = null; return null; }
+      const parsed: unknown = JSON.parse(raw); validateSnapshot(parsed); snapshot = parsed;
       return snapshot;
+    },
+    /** First-launch setup: create the shop snapshot and persist it as one complete write. */
+    async createShop(shop: Shop, mode: StartMode): Promise<Database> {
+      const next = mode === 'demo' ? createDemoShop(shop) : createEmpty(shop);
+      validateSnapshot(next);
+      await storage.setItem(key, JSON.stringify(next));
+      snapshot = next;
+      return next;
+    },
+    /** Erase every local record. The next load starts first-launch setup again. */
+    async reset(): Promise<void> {
+      await storage.removeItem(key);
+      snapshot = null;
     },
     transact<T>(change: (db: Database) => { db: Database; result: T }): Promise<{ db: Database; result: T }> {
       const operation = queue.then(async () => {

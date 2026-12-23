@@ -1,0 +1,47 @@
+# StockMate privacy policy
+
+Last updated: 2026-12-23
+
+StockMate ("the app") is an offline stock and sales recorder. This policy explains, in plain terms, what happens to your information.
+
+## The short version
+
+**StockMate collects nothing.** No accounts, no analytics, no ads, no tracking, no servers. Everything you enter stays on your device.
+
+## What the app stores
+
+- Your shop name, optional contact details and address (shown on receipts you create).
+- Products, stock levels, stock history, sales and receipts.
+- Your theme preference (light, dark or system).
+
+All of this is saved only in the app's private storage on your device. It is never transmitted, backed up to a cloud, or shared with us or anyone else.
+
+## What the app does not do
+
+- Does not collect or share personal data, usage data, diagnostics, precise or approximate location, contacts, files, or device identifiers.
+- Does not require an account, email address, phone number, password or internet permission.
+- Does not show advertising or use third-party analytics or crash-reporting tools.
+- Does not process payments; it only records that a sale happened.
+
+## Sharing a receipt
+
+When you tap share on a receipt, Android's share sheet sends that receipt text to the app **you** choose (for example a messaging app). What that app does with the text is governed by its own privacy policy.
+
+## Deleting your data
+
+- Use **More → Reset shop data** to erase everything the app has stored, or
+- clear the app's storage / uninstall it via Android settings.
+
+Because no copy exists anywhere else, deleted data cannot be recovered.
+
+## Children's privacy
+
+The app is a business tool intended for adults. It knowingly collects no data from anyone, including children.
+
+## Changes
+
+If this policy changes, the updated text will ship with the app and be dated above.
+
+## Contact
+
+Questions about this policy: open an issue on the project's public repository, or reach the developer through the contact email published on the StockMate Google Play listing.
