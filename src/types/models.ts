@@ -1,6 +1,8 @@
 export type Product = {
   id: string; name: string; category: string; price: number; cost: number | null;
   quantity: number; threshold: number; sku: string;
+  /** Optional product photo: a local file URI in app-private storage. Never uploaded. */
+  imageUri?: string;
 };
 export type ProductInput = Omit<Product, 'id'>;
 export type MovementReason = 'Opening stock' | 'Delivery' | 'Sale' | 'Damaged / expired' | 'Customer return' | 'Count correction';

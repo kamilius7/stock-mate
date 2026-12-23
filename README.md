@@ -16,30 +16,37 @@ The **typecheck**, **lint**, **test** and **doctor** package scripts provide the
 
 There is no sign-in and no server. **The shop created on the device is the account.**
 
-- **First-time users** (no snapshot in storage) see a one-time onboarding flow: welcome → shop details (name required; contact/address optional; currency fixed to XAF) → start mode: an **empty shop** or **labeled demo data** personalized with their shop name. Before the shop is created, they must tick a privacy acknowledgment ("My data stays on this device — no internet, no cloud backup"); the action button stays disabled until they do. Completing setup writes one complete snapshot and opens the app.
-- **Returning users** go straight to their shop; onboarding never appears again.
+- **First-time users** (no snapshot in storage) see a one-time onboarding flow: welcome → shop details (name required; contact/address optional; currency fixed to XAF) → optional login lock → start mode: an **empty shop** or **labeled demo data** personalized with their shop name. Before the shop is created, they must tick a privacy acknowledgment ("My data stays on this device — no internet, no cloud backup"); the action button stays disabled until they do. Completing setup writes one complete snapshot and opens the app.
+- **Returning users** go straight to their shop — or to the login gate when the shop has logins. Sessions are memory-only: the shop locks again on every cold start.
+- **On-device accounts**: usernames + passwords stored as salted SHA-256 hashes in the snapshot (never plaintext, never transmitted). Manage them under More → Users & login (add/remove logins, change password, lock now). The last login cannot be removed; there is no password recovery — reset is the only way back.
 - **Reset**: More → Shop data → *Reset shop data* erases all local records (with a confirmation dialog) and returns to first-launch setup. There is no cloud copy, so reset is final.
+- **Backup and restore**: More → Shop data → *Back up* writes the whole shop to a JSON file via the system share sheet; *Restore* validates a backup file and replaces the current shop (invalid files change nothing). Manual sync between devices, no internet needed.
 - Demo records stay labeled as demo across the tabs; a shop started empty shows no demo labeling.
 
 ## Included workflows
 
 - Four tabs (Home, Stock, Sales, More) in a floating notched navigation bar with a centre **Sell** button;  details/forms/review/receipts are stack routes under `src/app`. Pull down on any tab to re-read the saved shop snapshot with a rubber-line refresh indicator.
-- Add/edit products; case-insensitive duplicate-name prevention; name/SKU search and All/Low/Out filters preserved while navigating.
+- Add/edit/delete products; case-insensitive duplicate-name prevention; name/SKU search and All/Low/Out filters preserved while navigating. Products on past receipts cannot be deleted (receipts must stay complete). Optional product photos (camera or library) stored in app-private storage.
+- Barcode scanning with the camera: scan into the product form's SKU/barcode field, or scan during a sale to add items straight to the ticket. Physical USB/Bluetooth scanners work everywhere as keyboards.
 - Receive deliveries; damage/expiry, resellable returns and counted-total corrections. Live previews, review, large-change warnings and negative-stock prevention.
 - Product movement history with every stock change and links to sale receipts.
 - Sale cart, quantity controls, review and recorded payment method. Confirmation stores the receipt and inventory movements as one complete local snapshot. Stale reviewed stock/prices are checked again.
-- Unique sequential receipt numbers, snapshot product prices/costs/shop details, native iOS/Android text sharing via the system share sheet.
-- Today, Last 7 days (today plus preceding six calendar days) and All time revenue, sales/items and estimated gross profit.
+- Unique sequential receipt numbers, snapshot product prices/costs/shop details, native iOS/Android text sharing via the system share sheet, and printing via the system print dialog (thermal-printer-friendly 80mm layout; save-as-PDF works from the same dialog).
+- Reports screen: Today / 7 days / 30 days / All time revenue, estimated gross profit, average sale, top sellers, stock position (units, value at cost, low/out counts) and a shareable text summary.
+- Low-stock alerts: opt-in daily local reminder (7:30) while any product is at or below its threshold. Local notifications only — no internet involved.
 - Editable shop name/contact/address. Currency: XAF (exponent zero, safe integer whole francs).
 
 ## Permissions
 
-**Users never see a permission prompt.** Verified against the real merged manifest (`expo prebuild`): the release app declares exactly one permission and removes everything else.
+The app asks only for what its hardware features use — each request happens in context, when you tap the feature:
 
-- **Kept: `VIBRATE`** — a normal, install-time, auto-granted permission for haptic feedback. Users are never asked about it; it cannot read data.
-- **Removed via `blockedPermissions`** (`tools:node="remove"` in the merged manifest): `INTERNET`, `READ_EXTERNAL_STORAGE`, `WRITE_EXTERNAL_STORAGE` (auto-added by `expo-file-system`'s config plugin — the app never touches the file system or network) and `SYSTEM_ALERT_WINDOW` (React Native's debug-only dev overlay; inert in release). No camera, location, notifications, contacts, microphone or media access anywhere in the app.
-- iOS: no usage-description keys required.
-- On-device storage (AsyncStorage) and the Android/iOS system share sheet need no grants.
+- **`CAMERA`** — barcode scanning and product photos. Asked when you open the scanner or take a photo.
+- **`POST_NOTIFICATIONS`** (Android 13+) — the opt-in low-stock daily reminder. Asked when you enable alerts in More.
+- **`VIBRATE`** — normal, install-time, auto-granted haptics.
+- **`READ/WRITE_EXTERNAL_STORAGE`** (older Android only, via the photo picker plugin) — choosing product photos from the gallery on Android ≤ 12.
+- **Still removed via `blockedPermissions`** (`tools:node="remove"` in the merged manifest): `INTERNET` (the app is fully offline — backup is a manual file share, sync-free) and `SYSTEM_ALERT_WINDOW` (React Native's debug-only dev overlay).
+- iOS: camera and photo-library usage descriptions are declared; photos never leave the device.
+- No location, contacts, microphone or Bluetooth access anywhere in the app. Receipt printing uses the system print dialog (print services handle the printer), and backup uses the system share sheet — neither needs a permission.
 
 Caveat for development: the blocked permissions apply to the generated manifest, so **development-client builds** (which need Metro over the network and the dev overlay) must re-enable them — use Expo Go or release/preview builds instead, or temporarily trim `blockedPermissions` while developing a dev client.
 

@@ -30,7 +30,7 @@ function validateSnapshot(value: unknown): asserts value is Database {
   }
   const ids = new Set<string>(); const names = new Set<string>();
   for (const p of db.products) {
-    if (!p || typeof p.id !== 'string' || ids.has(p.id) || typeof p.name !== 'string' || !p.name.trim() || names.has(p.name.trim().toLowerCase()) || typeof p.category !== 'string' || !p.category.trim() || typeof p.sku !== 'string' || !whole(p.price) || p.price === 0 || !whole(p.quantity) || !whole(p.threshold) || (p.cost !== null && !whole(p.cost))) throw new Error('Saved product data is invalid. It has not been overwritten.');
+    if (!p || typeof p.id !== 'string' || ids.has(p.id) || typeof p.name !== 'string' || !p.name.trim() || names.has(p.name.trim().toLowerCase()) || typeof p.category !== 'string' || !p.category.trim() || typeof p.sku !== 'string' || !whole(p.price) || p.price === 0 || !whole(p.quantity) || !whole(p.threshold) || (p.cost !== null && !whole(p.cost)) || (p.imageUri !== undefined && typeof p.imageUri !== 'string')) throw new Error('Saved product data is invalid. It has not been overwritten.');
     ids.add(p.id); names.add(p.name.trim().toLowerCase());
   }
   const receipts = new Set<string>();

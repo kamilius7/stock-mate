@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { createDemo } from '../services/demo';
-import { saveProduct, changeStock } from '../services/inventory';
+import { saveProduct, changeStock, deleteProduct } from '../services/inventory';
 import { cartLines, filterSales, integer, largeChange, money, stockStatus, summary } from '../services/calculations';
 import { recordSale } from '../services/sales';
 import { createEmpty, createRepository, type LocalStorageAdapter } from '../services/repository';
@@ -135,6 +135,12 @@ async function check() {
   assert.ok(validateCredentials('A', 'password') && validateCredentials('Mama', '123') && !validateCredentials('Mama', 'password'));
   const committed = await repo.transact(current => ({ db: addUser(current, mama), result: null }));
   assert.equal(committed.db.users.length, 1);
-  console.log('PASS: add → receive → damage → return → correct → sell → receipt; duplicate/invalid inputs; stock limits; integer totals; cost snapshots; filters; movement consistency; first-launch onboarding (empty/demo); reset; serialized persistence; failed-write safety; reload; corrupt-data protection; backup restore; v1→v2 migration; login rules.');
+
+  // Delete: products on receipts are protected; unsold products delete with their movements.
+  assert.throws(() => deleteProduct(committed.db, id), /past receipts/);
+  const extra = saveProduct(committed.db, { name: 'Test delete', category: 'Misc', price: 100, quantity: 3, threshold: 1, cost: null, sku: '', imageUri: undefined });
+  assert.equal(deleteProduct(extra.db, extra.id).products.some(p => p.id === extra.id), false);
+  assert.equal(deleteProduct(extra.db, extra.id).movements.some(m => m.productId === extra.id), false);
+  console.log('PASS: add → receive → damage → return → correct → sell → receipt; duplicate/invalid inputs; stock limits; integer totals; cost snapshots; filters; movement consistency; first-launch onboarding (empty/demo); reset; serialized persistence; failed-write safety; reload; corrupt-data protection; backup restore; v1→v2 migration; login rules; product delete protection.');
 }
 check().catch(error => { console.error(error); process.exitCode = 1; });

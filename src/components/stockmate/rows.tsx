@@ -1,5 +1,5 @@
 import React from 'react';
-import { View } from 'react-native';
+import { Image, View } from 'react-native';
 import { Text } from 'react-native-paper';
 import { router } from 'expo-router';
 import type { Product, Sale } from '../../types/models';
@@ -24,7 +24,7 @@ export function ProductRow({ product, compact = false }: { product: Product; com
   const warning = stockStatus(product) !== 'In stock';
   return <Tap accessibilityRole="button" accessibilityLabel={`${product.name}, ${money(product.price)}, ${product.quantity} units, ${stockStatus(product)}. Open product details.`} onPress={() => router.push(`/inventory/${product.id}`)} scaleTo={0.98} style={{ backgroundColor: colors.surface, borderRadius: 22, borderWidth: 1, borderColor: colors.border, padding: 14, gap: 12 }}>
     <View style={market.row}>
-      <IconBadge name={categoryIcons[product.category] ?? 'package'} size={46} color={tone} bg={`${tone}22`} />
+      {product.imageUri ? <Image source={{ uri: product.imageUri }} accessibilityElementsHidden style={{ width: 46, height: 46, borderRadius: 14, backgroundColor: colors.soft }} /> : <IconBadge name={categoryIcons[product.category] ?? 'package'} size={46} color={tone} bg={`${tone}22`} />}
       <View style={{ flex: 1, minWidth: 0 }}><Text style={[market.label, { fontFamily: fontFamilies.number, fontSize: 15 }]}>{product.name}</Text><Text style={market.small}>{compact ? `${product.quantity} units remaining` : `${money(product.price)} · ${product.category}`}</Text></View>
       {!compact ? <View style={{ alignItems: 'flex-end' }}><Text style={[market.label, market.number, { fontSize: 17 }]}>{product.quantity}</Text><Text style={market.small}>in stock</Text></View> : <Icon name="chevron-right" size={18} color={colors.muted} />}
     </View>

@@ -22,6 +22,17 @@ export function saveProduct(db: Database, input: ProductInput, productId?: strin
   return { id, db: { ...db, products: previous ? db.products.map(p => p.id === id ? product : p) : [...db.products, product],
     movements: !previous || delta !== 0 ? [...db.movements, movement] : db.movements } };
 }
+/**
+ * Delete a product and its stock history. Products that appear on receipts
+ * cannot be deleted — receipt lines must keep pointing at a real product, so
+ * those stay; set their stock to 0 and they drop out of the way.
+ */
+export function deleteProduct(db: Database, productId: string): Database {
+  const product = db.products.find(p => p.id === productId);
+  if (!product) throw new Error('Product not found.');
+  if (db.sales.some(s => s.lines.some(l => l.productId === productId))) throw new Error('This product is on past receipts, so it cannot be deleted. Set its stock to 0 instead.');
+  return { ...db, products: db.products.filter(p => p.id !== productId), movements: db.movements.filter(m => m.productId !== productId) };
+}
 export function changeStock(db: Database, productId: string, delta: number, reason: Exclude<MovementReason, 'Opening stock' | 'Sale'>, note: string, expectedQuantity: number, cost?: number | null): Database {
   const product = db.products.find(p => p.id === productId);
   if (!product) throw new Error('Product not found.');

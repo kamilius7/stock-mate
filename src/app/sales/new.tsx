@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { KeyboardAvoidingView, Platform, ScrollView, View, useWindowDimensions } from 'react-native';
+import { Image, KeyboardAvoidingView, Platform, ScrollView, View, useWindowDimensions } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Text } from 'react-native-paper';
 import { router } from 'expo-router';
@@ -30,7 +30,7 @@ export default function NewSale() {
   const single = width < 340 || fontScale > 1.4;
   return <SafeAreaView edges={['top', 'left', 'right']} style={market.screen}><KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
     <ScrollView keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} contentContainerStyle={[market.content, market.body, { paddingTop: 12, paddingBottom: 20 }]}>
-      <View style={market.section}><View style={[market.row, { flex: 1 }]}><IconTap name="arrow-left" label="Back" onPress={() => router.canGoBack() ? router.back() : router.replace('/')} /><Text accessibilityRole="header" style={[market.title, { flex: 1, fontSize: 26 }]}>New sale</Text></View>{db.demo && <Pill tone="info" label="Demo data" />}</View>
+      <View style={market.section}><View style={[market.row, { flex: 1 }]}><IconTap name="arrow-left" label="Back" onPress={() => router.canGoBack() ? router.back() : router.replace('/')} /><Text accessibilityRole="header" style={[market.title, { flex: 1, fontSize: 26 }]}>New sale</Text></View>{db.demo && <Pill tone="info" label="Demo data" />}<IconTap name="scan-barcode" label="Scan a barcode to add it to the ticket" onPress={() => router.push('/scan?mode=sale')} /></View>
       <Search value={query} onChangeText={setQuery} placeholder="Search a product" />
       <View style={market.section}><Text style={market.label}>All products</Text></View>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 12 }}>{products.map((p, i) => {
@@ -39,7 +39,7 @@ export default function NewSale() {
         const blocked = p.quantity === 0 || quantity > 0;
         return <Reveal key={p.id} index={i} style={{ width: single ? '100%' : '48%', flexGrow: 1, maxWidth: single ? '100%' : '49%' }}>
           <Tap onPress={() => update(p.id, 1)} disabled={blocked} accessibilityRole="button" accessibilityLabel={`${p.name}, ${money(p.price)}, ${p.quantity} available. ${quantity ? `In cart: ${quantity}. Adjust in ticket below.` : p.quantity === 0 ? 'Out of stock' : 'Add to sale'}`} accessibilityState={{ disabled: blocked }} style={{ borderRadius: 22, borderWidth: quantity ? 2 : 1, borderColor: quantity ? colors.accent : colors.border, backgroundColor: colors.surface, padding: quantity ? 9 : 10, gap: 8, opacity: p.quantity === 0 ? 0.6 : 1 }}>
-            <View style={{ backgroundColor: `${tone}${quantity ? '' : 'DD'}`, borderRadius: 14, minHeight: 72, justifyContent: 'center', alignItems: 'center' }}><Text style={{ fontFamily: fontFamilies.heading, fontSize: 32, lineHeight: 42, color: '#FFFFFF' }}>{p.name.charAt(0).toUpperCase()}</Text>{quantity > 0 && <View style={{ position: 'absolute', top: 6, right: 6, minWidth: 24, alignItems: 'center', paddingHorizontal: 7, paddingVertical: 2, borderRadius: 12, backgroundColor: colors.accent }}><Text style={[market.small, market.number, { color: colors.onAccent }]}>{quantity}</Text></View>}</View>
+            <View style={{ backgroundColor: `${tone}${quantity ? '' : 'DD'}`, borderRadius: 14, minHeight: 72, justifyContent: 'center', alignItems: 'center', overflow: 'hidden' }}>{p.imageUri ? <Image source={{ uri: p.imageUri }} accessibilityElementsHidden style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }} /> : <Text style={{ fontFamily: fontFamilies.heading, fontSize: 32, lineHeight: 42, color: '#FFFFFF' }}>{p.name.charAt(0).toUpperCase()}</Text>}{quantity > 0 && <View style={{ position: 'absolute', top: 6, right: 6, minWidth: 24, alignItems: 'center', paddingHorizontal: 7, paddingVertical: 2, borderRadius: 12, backgroundColor: colors.accent }}><Text style={[market.small, market.number, { color: colors.onAccent }]}>{quantity}</Text></View>}</View>
             <View style={{ paddingHorizontal: 4, gap: 2 }}>
               <Text style={[market.label, { fontFamily: fontFamilies.number }]} numberOfLines={2}>{p.name}</Text><Text style={[market.label, market.number, { color: colors.text }]}>{money(p.price)}</Text><Text style={market.small}>{p.category} · {p.quantity} available</Text>
               <Text style={[market.small, market.number, { color: p.quantity === 0 ? colors.alert : quantity ? colors.success : colors.text, paddingTop: 2 }]}>{p.quantity === 0 ? 'Out of stock' : quantity ? 'In cart · Adjust below' : '+ Add to sale'}</Text>

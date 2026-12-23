@@ -14,14 +14,22 @@ On first launch, before any shop is created, the app asks you to acknowledge thi
 
 - Your shop name, optional contact details and address (shown on receipts you create).
 - Products, stock levels, stock history, sales and receipts.
-- Your theme preference (light, dark or system).
+- Optional product photos you take or choose (stored in the app's private storage).
+- Optional on-device logins you create: usernames and salted password hashes — never the passwords themselves.
+- Your theme preference (light, dark or system) and alert preferences.
 
-All of this is saved only in the app's private storage on your device. It is never transmitted, backed up to a cloud, or shared with us or anyone else.
+All of this is saved only in the app's private storage on your device. It is never transmitted, backed up to a cloud, or shared with us or anyone else. If you export a backup file or share a receipt, you choose where it goes through the system share sheet.
+
+## Device access
+
+- **Camera** (only when you tap scan or take a photo): reads barcodes and product photos. Images stay on your device.
+- **Notifications** (only if you enable low-stock alerts): a daily local reminder created on your device — not a push service.
+- The app does not use the internet, location, contacts, microphone or Bluetooth.
 
 ## What the app does not do
 
-- Does not collect or share personal data, usage data, diagnostics, precise or approximate location, contacts, files, or device identifiers.
-- Does not require an account, email address, phone number, password or internet permission.
+- Does not collect or share personal data, usage data, diagnostics, precise or approximate location, contacts, or device identifiers.
+- Does not require an email address, phone number or internet permission. On-device logins exist only on your phone and are never transmitted.
 - Does not show advertising or use third-party analytics or crash-reporting tools.
 - Does not process payments; it only records that a sale happened.
 
