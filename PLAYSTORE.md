@@ -1,6 +1,8 @@
 # StockMate → Google Play release guide
 
-Everything below assumes the code in this repository. The app is production-ready: tests, lint, typecheck and the Android production export all pass, and the icon/adaptive-icon/splash assets exist under `assets/` (swap them with the final template when it arrives — same file names, no config change needed).
+Everything below assumes the code in this repository. The app is production-ready: tests, lint, typecheck and the Android production export all pass, and the icon/adaptive-icon/splash assets exist under `assets/`.
+
+> **Timeline warning — start today.** If your Play Console account is a **personal account created after November 2023**, Google requires a **closed test with at least 12 testers who keep the app installed for 14 days** before you can publish to production. Register the account and create the closed track first; do the rest while the 14 days run. Organization accounts skip this.
 
 ## 1. One-time setup
 
@@ -40,7 +42,7 @@ eas submit --platform android --profile production  # → uploads to the INTERNA
 | Privacy policy URL | Host `PRIVACY.md` (GitHub Pages on this repo works: Settings → Pages). Required even though no data is collected. |
 | Data safety form | "No data collected", "No data shared", "Data is not encrypted in transit — the app does not transmit data", no ads, no analytics. Matches `SECURITY.md` §6. First launch includes a required privacy acknowledgment (data stays on device, no cloud backup) — screenshot it for your records if reviewers ask about consent. |
 | Ads declaration | No ads. |
-| App access | "All functionality is available without special access" (no logins). |
+| App access | "All functionality is available without special access." Logins are optional and created by the shop owner on-device — a fresh install (what reviewers get) starts with onboarding, never a lock screen. |
 | Permissions | `CAMERA` (barcode scanning/photos, asked in context), `POST_NOTIFICATIONS` (opt-in low-stock alerts), `VIBRATE` (auto-granted). `INTERNET` and overlay permissions are stripped from the merged manifest. No location/contacts/microphone. |
 | Content rating | Fill the questionnaire — all answers "No" → expected rating: Everyone. |
 | Target audience | 18+ (business tool) to stay clear of the Families policy. |
