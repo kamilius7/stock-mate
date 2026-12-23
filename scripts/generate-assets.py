@@ -25,7 +25,7 @@ CORAL = (255, 118, 95, 255)     # accent #FF765F
 DARK = (16, 17, 19, 255)        # brand ink #101113
 
 
-def draw_glyph(draw: ImageDraw.ImageDraw, cx: float, cy: float, w: float, sw: int, check=CORAL) -> None:
+def draw_glyph(draw: ImageDraw.ImageDraw, cx: float, cy: float, w: float, sw: int, ink=INK, check=CORAL) -> None:
     """Draw the 32x32 BrandMark glyph (basket + roof + shelf marks + check).
 
     (cx, cy) is the centre of the glyph box; w is the box width in pixels.
@@ -34,12 +34,12 @@ def draw_glyph(draw: ImageDraw.ImageDraw, cx: float, cy: float, w: float, sw: in
         return (cx + (x / 32 - 0.5) * w, cy + (y / 32 - 0.5) * w)
 
     # Basket body: rect x5 y12 w22 h15 rx3
-    draw.rounded_rectangle([*p(5, 12), *p(27, 27)], radius=3 / 32 * w, outline=INK, width=sw)
+    draw.rounded_rectangle([*p(5, 12), *p(27, 27)], radius=3 / 32 * w, outline=ink, width=sw)
     # Roof: M4 12 L8 5 h16 l4 7
-    draw.line([p(4, 12), p(8, 5), p(24, 5), p(28, 12)], fill=INK, width=sw, joint="curve")
+    draw.line([p(4, 12), p(8, 5), p(24, 5), p(28, 12)], fill=ink, width=sw, joint="curve")
     # Shelf marks: M10 12v4 M16 12v4 M22 12v4
     for x in (10, 16, 22):
-        draw.line([p(x, 12), p(x, 16)], fill=INK, width=sw)
+        draw.line([p(x, 12), p(x, 16)], fill=ink, width=sw)
     # Check: M12 22 l3 3 6 -6
     draw.line([p(12, 22), p(15, 25), p(21, 19)], fill=check, width=sw, joint="curve")
 
@@ -92,18 +92,20 @@ def feature_graphic() -> None:
     print("wrote", os.path.relpath(out, ROOT))
 
 
-def splash_tile(size: int = 512) -> Image.Image:
-    """Splash icon matching the animated SplashScreen's first frame: the dark
-    rounded tile (96px, radius 28) with the all-white 58px brand glyph inside,
-    on transparency. Shown on the coral (#FF765F) splash background.
+def splash_tile(size: int = 512, dark_tile: bool = True) -> Image.Image:
+    """Splash icon matching the animated SplashScreen's first frame: the rounded
+    tile (96dp, radius 28) with the 58dp brand glyph + coral check inside, on
+    transparency. Light theme: ink tile with white glyph on the paper splash.
+    Dark theme: paper tile with ink glyph on the ink splash.
     """
+    tile_color, glyph_ink = (DARK, INK) if dark_tile else (INK, DARK)
     img, d = new_canvas(size)
     tile = size * S * 0.62
     half = tile / 2
     cx = cy = size * S / 2
-    d.rounded_rectangle([cx - half, cy - half, cx + half, cy + half], radius=tile * 28 / 96, fill=DARK)
+    d.rounded_rectangle([cx - half, cy - half, cx + half, cy + half], radius=tile * 28 / 96, fill=tile_color)
     glyph_w = tile * 58 / 96
-    draw_glyph(d, cx, cy, glyph_w, int(glyph_w * 2 / 32), check=INK)
+    draw_glyph(d, cx, cy, glyph_w, int(glyph_w * 2 / 32), ink=glyph_ink, check=CORAL)
     return img
 
 
@@ -111,5 +113,6 @@ if __name__ == "__main__":
     save(app_icon(), os.path.join(ROOT, "assets/icon.png"), 1024)
     save(foreground_glyph(), os.path.join(ROOT, "assets/adaptive-icon.png"), 1024)
     save(splash_tile(), os.path.join(ROOT, "assets/splash-icon.png"), 512)
+    save(splash_tile(dark_tile=False), os.path.join(ROOT, "assets/splash-icon-dark.png"), 512)
     save(app_icon(), os.path.join(ROOT, "store-assets/play-icon-512.png"), 512)
     feature_graphic()

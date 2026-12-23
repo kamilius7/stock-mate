@@ -40,12 +40,10 @@ export const darkColors: Palette = {
 export type Scheme = 'light' | 'dark';
 export const palettes: Record<Scheme, Palette> = { light: lightColors, dark: darkColors };
 
-/** Fixed brand palette for the launch/splash experience — the same in light and dark themes. */
+/** Fixed brand palette for the launch/splash decorations — the same in light and dark themes. */
 export const authPalette = {
-  ink: '#101113',
   gold: '#FFC24B',
   leaf: '#2E9E6B',
-  sky: '#DCEEFB',
 };
 
 export const categoryPalette = {

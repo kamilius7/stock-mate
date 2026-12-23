@@ -27,7 +27,7 @@
       }
     },
     "androidStatusBar": {
-      "barStyle": "light",
+      "barStyle": "dark",
       "translucent": true
     },
     "web": { "bundler": "metro", "output": "single", "name": "StockMate" },
@@ -40,10 +40,10 @@
           "image": "./assets/splash-icon.png",
           "imageWidth": 160,
           "resizeMode": "contain",
-          "backgroundColor": "#FF765F",
+          "backgroundColor": "#F4F4F1",
           "dark": {
-            "image": "./assets/splash-icon.png",
-            "backgroundColor": "#FF765F"
+            "image": "./assets/splash-icon-dark.png",
+            "backgroundColor": "#0A0A0B"
           }
         }
       ],
