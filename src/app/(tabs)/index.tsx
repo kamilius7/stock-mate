@@ -10,7 +10,7 @@ import { Chip, SectionTitle, Tile, ThemeToggle, TabScreen, useMarket } from '../
 import { ProductRow, SaleRow } from '../../components/stockmate/rows';
 
 export default function Home() {
-  const { db, setFilter, setSearch, setCart, setPayment } = useShop();
+  const { db, setFilter, setSearch, setCart, setPayment, refresh } = useShop();
   const colors = useColors();
   const market = useMarket();
   const low = db.products.filter(needsRestocking).sort((a, b) => a.quantity - b.quantity);
@@ -20,7 +20,7 @@ export default function Home() {
   function newSale() { setCart({}); setPayment('Cash'); router.push('/sales/new'); }
   function restocking() { setFilter('low'); setSearch(''); router.navigate('/inventory'); }
   const bars = today.slice(0, 12).reverse();
-  return <TabScreen title={db.shop.name} eyebrow={`${new Date().toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' })} · ${db.demo ? 'Demo data' : 'Saved on this device'}`} right={<ThemeToggle />}>
+  return <TabScreen title={db.shop.name} eyebrow={`${new Date().toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' })} · ${db.demo ? 'Demo data' : 'Saved on this device'}`} right={<ThemeToggle />} onRefresh={refresh}>
     <Tile tone="hero" style={{ gap: 14, padding: 22 }}>
       <View pointerEvents="none" accessible={false} style={{ position: 'absolute', right: -44, top: -48, width: 160, height: 160, borderRadius: 100, borderWidth: 26, borderColor: colors.accent, opacity: 0.16 }} />
       <View style={market.row}><IconBadge name="trending-up" size={32} bg="rgba(255,255,255,0.12)" color={colors.onHero} /><Text style={[market.label, { color: colors.heroMuted }]}>Today’s sales</Text></View>

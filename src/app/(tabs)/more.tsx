@@ -10,7 +10,7 @@ import { Chip, Pill, SectionTitle, TabScreen, Tile, useMarket } from '../../comp
 
 const themeOptions: { value: ThemeMode; label: string; icon: IconName }[] = [{ value: 'light', label: 'Light', icon: 'sun' }, { value: 'dark', label: 'Dark', icon: 'moon' }, { value: 'system', label: 'System', icon: 'monitor' }];
 export default function More() {
-  const { db, setFilter, setSearch, resetShop } = useShop();
+  const { db, setFilter, setSearch, resetShop, refresh } = useShop();
   const { colors, mode, setMode } = useAppTheme();
   const market = useMarket();
   const [confirmReset, setConfirmReset] = useState(false);
@@ -27,7 +27,7 @@ export default function More() {
     try { await resetShop(); }
     finally { setResetting(false); setConfirmReset(false); }
   }
-  return <TabScreen title="More" eyebrow="The little things that keep your shop going">
+  return <TabScreen title="More" eyebrow="The little things that keep your shop going" onRefresh={refresh}>
     <Tile style={{ flexDirection: 'row', alignItems: 'center', gap: 14, padding: 18 }}>
       <BrandMark size={52} /><View style={{ flex: 1, minWidth: 0, gap: 6 }}><Text style={market.heading}>{db.shop.name}</Text><Text style={market.small}>One shop · XAF · on-device storage</Text><Pill tone="info" icon="smartphone" label={db.demo ? 'Demo data · Saved on device' : 'Saved on device'} /></View>
     </Tile>

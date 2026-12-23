@@ -23,7 +23,7 @@ There is no sign-in and no server. **The shop created on the device is the accou
 
 ## Included workflows
 
-- Four tabs (Home, Stock, Sales, More) in a floating notched navigation bar with a centre **Sell** button;  details/forms/review/receipts are stack routes under `src/app`.
+- Four tabs (Home, Stock, Sales, More) in a floating notched navigation bar with a centre **Sell** button;  details/forms/review/receipts are stack routes under `src/app`. Pull down on any tab to re-read the saved shop snapshot with a rubber-line refresh indicator.
 - Add/edit products; case-insensitive duplicate-name prevention; name/SKU search and All/Low/Out filters preserved while navigating.
 - Receive deliveries; damage/expiry, resellable returns and counted-total corrections. Live previews, review, large-change warnings and negative-stock prevention.
 - Product movement history with every stock change and links to sale receipts.

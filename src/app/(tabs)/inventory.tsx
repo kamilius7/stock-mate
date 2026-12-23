@@ -8,11 +8,11 @@ import { Chip, RoundAction, TabScreen, ThemeToggle, useMarket } from '../../comp
 import { ProductRow } from '../../components/stockmate/rows';
 
 export default function Inventory() {
-  const { db, search, setSearch, filter, setFilter } = useShop();
+  const { db, search, setSearch, filter, setFilter, refresh } = useShop();
   const market = useMarket();
   const query = search.trim().toLowerCase();
   const products = db.products.filter(p => (!query || `${p.name} ${p.sku}`.toLowerCase().includes(query)) && (filter === 'all' || (filter === 'out' ? p.quantity === 0 : p.quantity <= p.threshold))).sort((a, b) => a.name.localeCompare(b.name));
-  return <TabScreen keyboard title="Stock" eyebrow={`${db.products.length} products · ${db.demo ? 'Demo inventory' : 'Saved on this device'}`} right={<><ThemeToggle /><RoundAction icon="plus" label="Add product" onPress={() => router.push('/inventory/new')} /></>}>
+  return <TabScreen keyboard title="Stock" eyebrow={`${db.products.length} products · ${db.demo ? 'Demo inventory' : 'Saved on this device'}`} right={<><ThemeToggle /><RoundAction icon="plus" label="Add product" onPress={() => router.push('/inventory/new')} /></>} onRefresh={refresh}>
     <Search value={search} onChangeText={setSearch} placeholder="Search a product" />
     <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>{([{ value: 'all', label: 'All', icon: 'layout-grid' }, { value: 'low', label: 'Low stock', icon: 'circle-alert' }, { value: 'out', label: 'Out of stock', icon: 'circle-x' }] as const).map(option => <Chip key={option.value} radio label={option.label} icon={option.icon} active={filter === option.value} onPress={() => setFilter(option.value)} />)}</View>
     <Text style={market.small}>{products.length} {products.length === 1 ? 'product' : 'products'}{filter === 'low' ? ' needing attention (including out of stock)' : ''}</Text>

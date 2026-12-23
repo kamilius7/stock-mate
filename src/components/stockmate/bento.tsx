@@ -6,6 +6,7 @@ import { fontFamilies, tokens } from '../../theme/stockmateTheme';
 import { useAppTheme, useColors } from '../../theme/ThemeProvider';
 import { Icon, type IconName } from './icons';
 import { Reveal, Tap } from './motion';
+import { RubberRefresh } from './RubberRefresh';
 
 /** Shared type + layout styles for the bento screens, derived from the active palette. */
 export function useMarket() {
@@ -24,17 +25,21 @@ export function useMarket() {
   }), [colors]);
 }
 
-/** Scrolling tab screen with a quiet header (eyebrow, title, trailing actions). */
-export function TabScreen({ title, eyebrow, right, children, keyboard = false }: { title: string; eyebrow?: string; right?: React.ReactNode; children: React.ReactNode; keyboard?: boolean }) {
+/** Scrolling tab screen with a quiet header (eyebrow, title, trailing actions).
+ *  Pass onRefresh to get the rubber-line pull-to-refresh gesture on the screen. */
+export function TabScreen({ title, eyebrow, right, children, keyboard = false, onRefresh }: { title: string; eyebrow?: string; right?: React.ReactNode; children: React.ReactNode; keyboard?: boolean; onRefresh?: () => Promise<void> }) {
   const market = useMarket();
+  const body = <>
+    <Reveal style={{ flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between', gap: 12, paddingHorizontal: 20, paddingTop: 16, paddingBottom: 12 }}>
+      <View style={{ flex: 1, minWidth: 0 }}>{!!eyebrow && <Text style={market.small}>{eyebrow}</Text>}<Text accessibilityRole="header" style={market.title}>{title}</Text></View>
+      <View style={{ flexDirection: 'row', gap: 8 }}>{right}</View>
+    </Reveal>
+    <View style={market.body}>{React.Children.map(children, (child, i) => child ? <Reveal index={i + 1}>{child}</Reveal> : null)}</View>
+  </>;
   return <SafeAreaView edges={['top', 'left', 'right']} style={market.screen}>
-    <ScrollView keyboardShouldPersistTaps={keyboard ? 'handled' : undefined} showsVerticalScrollIndicator={false} contentContainerStyle={[market.content, { paddingBottom: 28 }]}>
-      <Reveal style={{ flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between', gap: 12, paddingHorizontal: 20, paddingTop: 16, paddingBottom: 12 }}>
-        <View style={{ flex: 1, minWidth: 0 }}>{!!eyebrow && <Text style={market.small}>{eyebrow}</Text>}<Text accessibilityRole="header" style={market.title}>{title}</Text></View>
-        <View style={{ flexDirection: 'row', gap: 8 }}>{right}</View>
-      </Reveal>
-      <View style={market.body}>{React.Children.map(children, (child, i) => child ? <Reveal index={i + 1}>{child}</Reveal> : null)}</View>
-    </ScrollView>
+    {onRefresh
+      ? <RubberRefresh onRefresh={onRefresh} keyboardShouldPersistTaps={keyboard ? 'handled' : undefined} showsVerticalScrollIndicator={false} contentContainerStyle={[market.content, { paddingBottom: 28 }]}>{body}</RubberRefresh>
+      : <ScrollView keyboardShouldPersistTaps={keyboard ? 'handled' : undefined} showsVerticalScrollIndicator={false} contentContainerStyle={[market.content, { paddingBottom: 28 }]}>{body}</ScrollView>}
   </SafeAreaView>;
 }
 
