@@ -4,8 +4,9 @@ import { Dialog, Portal, Text } from 'react-native-paper';
 import { useShop } from '../../state/ShopProvider';
 import { ConfirmDialog, ErrorMessage, Field, IconBadge, Info, Screen, StockMateButton } from '../../components/stockmate/ui';
 import { Tile, useMarket } from '../../components/stockmate/bento';
-import { addUser, changePassword, removeUser, setRecovery, validateCredentials } from '../../services/users';
+import { changePassword, removeUser, setRecovery, validateCredentials } from '../../services/users';
 import { generateRecoveryCode, hashPassword, makeUser, recoveryPair } from '../../services/auth';
+import { router } from 'expo-router';
 import { dateTime } from '../../services/calculations';
 import { useColors } from '../../theme/ThemeProvider';
 import type { ShopUser } from '../../types/models';
@@ -19,9 +20,6 @@ export default function UsersSettings() {
   const { db, user, transact, lockShop, notify } = useShop();
   const colors = useColors();
   const market = useMarket();
-  const [username, setUsername] = useState('');
-  const [password, setPassword] = useState('');
-  const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   const [removing, setRemoving] = useState<string | null>(null);
   const [current, setCurrent] = useState('');
@@ -32,19 +30,6 @@ export default function UsersSettings() {
   const [resetError, setResetError] = useState('');
   const [shownCode, setShownCode] = useState<{ username: string; code: string } | null>(null);
 
-  async function add() {
-    const invalid = validateCredentials(username, password);
-    if (invalid) { setError(invalid); return; }
-    setBusy(true); setError('');
-    try {
-      const code = await generateRecoveryCode();
-      const account = await makeUser(username, password, code);
-      await transact(db => ({ db: addUser(db, account), result: null }));
-      setUsername(''); setPassword('');
-      setShownCode({ username: account.username, code });
-    } catch (e) { setError(e instanceof Error ? e.message : 'Could not add that login.'); }
-    finally { setBusy(false); }
-  }
   // Admin reset: any unlocked login can set a new password for another login.
   async function resetFor() {
     if (!resetTarget) return;
@@ -122,12 +107,12 @@ export default function UsersSettings() {
       {db.users.length === 0 && <Text style={market.small}>No logins yet.</Text>}
     </Tile>
 
-    <Tile style={{ gap: 14 }}>
-      <Text style={[market.label, market.number]}>Add a login</Text>
-      <Field label="Username" value={username} onChangeText={v => { setUsername(v); setError(''); }} placeholder="e.g. Ngum" />
-      <Field label="Password" secret value={password} onChangeText={v => { setPassword(v); setError(''); }} placeholder="At least 4 characters" />
-      <ErrorMessage message={error} />
-      <StockMateButton icon="plus" onPress={() => void add()} loading={busy} disabled={!username.trim() || !password}>Add login</StockMateButton>
+    <Tile onPress={() => router.push('/settings/new-user')} label="Add a login" style={{ gap: 12 }}>
+      <View style={market.row}>
+        <IconBadge name="plus" size={38} />
+        <View style={{ flex: 1, minWidth: 0, gap: 2 }}><Text style={[market.label, market.number]}>Add a login</Text><Text style={market.small}>Username, password and a recovery code — saved on this device.</Text></View>
+        <IconBadge name="chevron-right" size={34} bg="transparent" color={colors.muted} />
+      </View>
     </Tile>
 
     {user && <Tile style={{ gap: 14 }}>
