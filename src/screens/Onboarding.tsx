@@ -1,10 +1,11 @@
-import React, { useEffect, useState } from 'react';
-import { KeyboardAvoidingView, Platform, ScrollView, View } from 'react-native';
+import React, { useEffect, useRef, useState } from 'react';
+import { KeyboardAvoidingView, Platform, ScrollView, useWindowDimensions, View } from 'react-native';
 import { Text } from 'react-native-paper';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { Shop } from '../types/models';
 import type { StartMode } from '../services/storage';
 import { useColors } from '../theme/ThemeProvider';
+import { authPalette } from '../theme/stockmateTheme';
 import { validateCredentials } from '../services/users';
 import { generateRecoveryCode } from '../services/auth';
 import { BrandMark, ErrorMessage, Field, Icon, IconBadge, Info, StockMateButton, type IconName } from '../components/stockmate/ui';
@@ -14,11 +15,41 @@ import { Reveal, Tap } from '../components/stockmate/motion';
 type Step = 'welcome' | 'shop' | 'security' | 'start';
 const steps: Step[] = ['welcome', 'shop', 'security', 'start'];
 
-const highlights: { icon: IconName; title: string; message: string }[] = [
-  { icon: 'smartphone', title: 'Works fully offline', message: 'No internet needed — with an optional login lock.' },
-  { icon: 'package', title: 'Stock that counts itself', message: 'Sales, deliveries and corrections update your shelves.' },
-  { icon: 'receipt-text', title: 'Receipts in a few taps', message: 'Record a sale and share the receipt.' },
+type IntroPage = { key: string; icon?: IconName; brand?: boolean; title: string; message: string };
+const introPages: IntroPage[] = [
+  { key: 'brand', brand: true, title: 'Welcome to StockMate', message: 'Your whole shop — stock, sales and receipts — kept safely on this phone, in XAF.' },
+  { key: 'stock', icon: 'package', title: 'Stock that counts itself', message: 'Sales, deliveries and corrections update your shelves. Works fully offline.' },
+  { key: 'receipts', icon: 'receipt-text', title: 'Receipts in a few taps', message: 'Record a sale, share the receipt, and download reports.' },
 ];
+
+/** One page of the first-launch visual tour: an ink brand card first, then feature cards with a large icon. Theme-aware; decorative gold/leaf shapes echo the auth screens. */
+function IntroCard({ page, width }: { page: IntroPage; width: number }) {
+  const colors = useColors();
+  const market = useMarket();
+  const dim = colors.text === '#FAFAF9' ? 0.55 : 1; // soften the shapes on dark, same as the auth screens
+  if (page.brand) return <View style={{ width, minHeight: 400, borderRadius: 32, backgroundColor: colors.hero, overflow: 'hidden', padding: 28, justifyContent: 'space-between' }}>
+    <View pointerEvents="none" accessible={false} style={{ position: 'absolute', left: -70, top: 110, width: 200, height: 200, borderRadius: 100, backgroundColor: authPalette.gold, opacity: 0.8 * dim }} />
+    <View pointerEvents="none" accessible={false} style={{ position: 'absolute', right: -60, bottom: -80, width: 210, height: 210, borderRadius: 105, backgroundColor: authPalette.leaf, opacity: 0.8 * dim }} />
+    <View style={{ paddingTop: 8 }}><BrandMark size={72} /></View>
+    <View style={{ gap: 12 }}>
+      <Text accessibilityRole="header" style={[market.title, { color: colors.onHero, fontSize: 34, lineHeight: 42 }]}>{page.title}</Text>
+      <Text style={[market.small, { color: colors.heroMuted, fontSize: 15, lineHeight: 22 }]}>{page.message}</Text>
+    </View>
+  </View>;
+  return <View style={{ width, minHeight: 400, borderRadius: 32, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border, overflow: 'hidden', padding: 28, justifyContent: 'space-between' }}>
+    <View pointerEvents="none" accessible={false} style={{ position: 'absolute', right: -80, top: -80, width: 200, height: 200, borderRadius: 100, backgroundColor: colors.soft }} />
+    <View pointerEvents="none" accessible={false} style={{ position: 'absolute', left: -50, bottom: 120, width: 90, height: 90, borderRadius: 45, backgroundColor: authPalette.gold, opacity: 0.35 * dim }} />
+    <View style={{ alignItems: 'center', paddingTop: 36 }}>
+      <View accessible={false} style={{ width: 148, height: 148, borderRadius: 74, backgroundColor: colors.soft, alignItems: 'center', justifyContent: 'center' }}>
+        <IconBadge name={page.icon ?? 'package'} size={88} bg={colors.surface} iconSize={44} />
+      </View>
+    </View>
+    <View style={{ gap: 12 }}>
+      <Text accessibilityRole="header" style={[market.title, { fontSize: 28, lineHeight: 36 }]}>{page.title}</Text>
+      <Text style={[market.small, { fontSize: 15, lineHeight: 22 }]}>{page.message}</Text>
+    </View>
+  </View>;
+}
 
 function Progress({ step }: { step: Step }) {
   const colors = useColors();
@@ -31,6 +62,10 @@ export function Onboarding({ onComplete }: { onComplete: (shop: Shop, mode: Star
   const colors = useColors();
   const market = useMarket();
   const insets = useSafeAreaInsets();
+  const { width: winWidth } = useWindowDimensions();
+  const pageWidth = Math.min(winWidth - 40, 440); // matches the content column (padding 20, maxWidth 480)
+  const introRef = useRef<ScrollView>(null);
+  const [introPage, setIntroPage] = useState(0);
   const [step, setStep] = useState<Step>('welcome');
   const [name, setName] = useState('');
   const [contact, setContact] = useState('');
@@ -91,18 +126,16 @@ export function Onboarding({ onComplete }: { onComplete: (shop: Shop, mode: Star
           <BrandMark size={44} /><Progress step={step} />
         </Reveal>
 
-        {step === 'welcome' && <>
-          <Reveal index={1} style={{ gap: 10, paddingTop: 12 }}>
-            <Text accessibilityRole="header" style={market.title}>Welcome to StockMate</Text>
-            <Text style={market.small}>Your whole shop — stock, sales and receipts — kept safely on this phone, in XAF.</Text>
-          </Reveal>
-          {highlights.map((h, i) => <Reveal key={h.title} index={i + 2}>
-            <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 14, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border, borderRadius: 24, padding: 18 }}>
-              <IconBadge name={h.icon} size={42} />
-              <View style={{ flex: 1, minWidth: 0, gap: 4 }}><Text style={market.heading}>{h.title}</Text><Text style={market.small}>{h.message}</Text></View>
-            </View>
-          </Reveal>)}
-        </>}
+        {step === 'welcome' && <Reveal index={1} style={{ gap: 16, paddingTop: 12 }}>
+          <ScrollView ref={introRef} horizontal pagingEnabled showsHorizontalScrollIndicator={false} onMomentumScrollEnd={e => setIntroPage(Math.round(e.nativeEvent.contentOffset.x / pageWidth))} style={{ flexGrow: 0 }} contentContainerStyle={{ flexGrow: 0 }}>
+            {introPages.map(p => <IntroCard key={p.key} page={p} width={pageWidth} />)}
+          </ScrollView>
+          <View style={{ flexDirection: 'row', justifyContent: 'center', gap: 6 }}>
+            {introPages.map((p, i) => <Tap key={p.key} accessibilityRole="button" accessibilityLabel={`Go to intro page ${i + 1} of ${introPages.length}: ${p.title}`} accessibilityState={{ selected: i === introPage }} onPress={() => { setIntroPage(i); introRef.current?.scrollTo({ x: i * pageWidth, animated: true }); }} scaleTo={0.9} style={{ padding: 6 }}>
+              <View accessible={false} style={{ height: 5, width: i === introPage ? 26 : 12, borderRadius: 4, backgroundColor: i === introPage ? colors.text : colors.border }} />
+            </Tap>)}
+          </View>
+        </Reveal>}
 
         {step === 'shop' && <>
           <Reveal index={1} style={{ gap: 6, paddingTop: 12 }}>
